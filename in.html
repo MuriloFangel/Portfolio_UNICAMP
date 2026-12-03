@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Portfólio">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Portfólio Digital — DescArte e Processos</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #d4d4d8;
+      --accent: #18181b;
+    }
+    * { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(76px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 1020px;
+      margin-left: auto;
+      margin-right: auto;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* TOPBAR FIXA OTIMIZADA PARA TOQUE */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(250, 250, 250, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 6px;
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+    .doc-main-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: default;
+      padding: 6px 2px;
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:active { background: #e4e4e7; }
+    .btn.active-edit { background: #18181b; color: #ffffff; border-color: #18181b; }
+    .btn-danger-sel, .btn-danger-confirm { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+
+    /* Botão Editar oculto por padrão na entrevista (aparece com ?edit=1 ou segurando o título por 2s) */
+    #btn-toggle-edit { display: none; }
+    body.edit-unlocked #btn-toggle-edit,
+    body.edit-mode #btn-toggle-edit { display: inline-flex; }
+
+    /* SEÇÕES RETRÁTEIS */
+    details {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    details.sec-level-1 {
+      border-width: 1.5px;
+      border-color: #a1a1aa;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    details.sec-level-2 { margin-top: 8px; margin-bottom: 8px; background: #fcfcfc; }
+    details.sec-level-3 { margin-top: 10px; border-style: dashed; background: #ffffff; }
+    details.sec-level-4 { margin-top: 8px; border-style: dotted; background: #fcfcfc; }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 14px;
+      min-height: 48px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      min-width: 0;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary.sum-level-1 { background: #f4f4f5; font-size: clamp(0.98rem, 1.4vw, 1.12rem); }
+    summary.sum-level-2 { font-size: clamp(0.92rem, 1.2vw, 1rem); }
+    summary.sum-level-3 { font-size: clamp(0.88rem, 1.1vw, 0.95rem); color: var(--muted); }
+    summary.sum-level-4 { font-size: clamp(0.85rem, 1vw, 0.9rem); color: var(--muted); }
+
+    .sum-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1 1 54%;
+      min-width: 0;
+    }
+    .sum-arrow {
+      display: inline-block;
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    details[open] > summary .sum-arrow { transform: rotate(90deg); }
+    .sum-label {
+      white-space: normal;
+      line-height: 1.32;
+      outline: none;
+      word-break: break-word;
+    }
+
+    .sum-preview {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+    .sum-preview img {
+      width: clamp(32px, 4.5vw, 40px);
+      height: clamp(32px, 4.5vw, 40px);
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #e4e4e7;
+      flex-shrink: 0;
+    }
+    .sum-count {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: #e4e4e7;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sec-content { padding: 12px 16px 16px; }
+    .sec-content p { margin: 0 0 10px; outline: none; }
+    .sec-content ul { margin: 6px 0 12px; padding-left: 20px; }
+    .sec-content li { margin-bottom: 6px; outline: none; }
+
+    /* AJUSTE DE MARGENS PARA TABLET 9" E TELAS MENORES */
+    @media (max-width: 900px) {
+      body {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .topbar {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      summary {
+        padding: 10px 11px;
+        gap: 8px;
+      }
+      .sec-content {
+        padding: 10px 10px 14px;
+      }
+      details.sec-level-2 > .sec-content,
+      details.sec-level-3 > .sec-content,
+      details.sec-level-4 > .sec-content {
+        padding: 8px 8px 12px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .doc-main-title { font-size: 0.92rem; }
+      .btn { padding: 7px 10px; font-size: 0.8rem; }
+      .sum-preview img { width: 30px; height: 30px; }
+    }
+
+    /* ESTILOS PARA O MODO DE EDIÇÃO DE TEXTO */
+    body.edit-mode .sum-label[contenteditable="true"],
+    body.edit-mode .sec-content p[contenteditable="true"],
+    body.edit-mode .sec-content li[contenteditable="true"] {
+      outline: 1px dashed #2563eb;
+      background: rgba(37, 99, 235, 0.05);
+      cursor: text;
+      padding: 2px 4px;
+      border-radius: 2px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    body.edit-mode .sum-label[contenteditable="true"]:focus,
+    body.edit-mode .sec-content p[contenteditable="true"]:focus,
+    body.edit-mode .sec-content li[contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      background: #fff;
+      box-shadow: 0 0 4px rgba(37, 99, 235, 0.3);
+    }
+
+    /* MOSAICO JUSTIFICADO */
+    .mosaic-grid { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; width: 100%; }
+    .mosaic-row { display: flex; gap: 6px; width: 100%; align-items: stretch; justify-content: flex-start; }
+    .mosaic-tile {
+      position: relative;
+      background: #f4f4f5;
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: zoom-in;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .mosaic-tile img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.2s ease;
+    }
+    .mosaic-break { display: none; }
+
+    .mosaic-tile.missing {
+      background: #f4f4f5;
+      border: 1px dashed #a1a1aa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mosaic-tile.missing img { display: none; }
+    .missing-label {
+      padding: 8px;
+      font-size: 0.72rem;
+      line-height: 1.3;
+      color: #52525b;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .edit-del-btn, .edit-sel-btn, .add-tile-btn, .edit-only { display: none; }
+    body.edit-mode .edit-only { display: inline-flex; }
+    body.edit-mode .edit-bar.edit-only { display: flex; }
+
+    body.edit-mode .mosaic-tile { cursor: grab; }
+    body.edit-mode .mosaic-tile.dragging { opacity: 0.45; cursor: grabbing; }
+    body.edit-mode .mosaic-tile.selected { outline: 3px solid #2563eb; outline-offset: -3px; }
+    body.edit-mode .mosaic-tile.drag-over { outline: 2px dashed #18181b; outline-offset: -2px; }
+
+    body.edit-mode .edit-del-btn {
+      display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 6px; right: 6px; z-index: 6;
+      width: 28px; height: 28px; border-radius: 999px; border: none;
+      background: rgba(24, 24, 27, 0.82); color: #ffffff; font-size: 14px; cursor: pointer;
+    }
+    body.edit-mode .edit-del-btn:hover { background: #dc2626; }
+
+    body.edit-mode .edit-sel-btn {
+      display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 6px; left: 6px; z-index: 6;
+      width: 28px; height: 28px; border-radius: 5px;
+      border: 1.5px solid #ffffff; background: rgba(24, 24, 27, 0.68);
+      color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    body.edit-mode .mosaic-tile.selected .edit-sel-btn { background: #2563eb; }
+
+    .add-tile-row { display: none; }
+    body.edit-mode .add-tile-row { display: flex; justify-content: flex-start; margin-top: 6px; width: 100%; }
+    .add-tile-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 120px; height: 120px; background: #e4e4e7;
+      border: 2px dashed #a1a1aa; border-radius: 6px; color: #3f3f46; font-size: 2rem; cursor: pointer;
+    }
+
+    /* VÍDEOS */
+    .video-box {
+      margin: 14px 0;
+      background: #18181b;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .video-box video { width: 100%; max-height: 520px; display: block; background: #000; }
+    .video-caption { padding: 8px 12px; background: #f4f4f5; color: var(--muted); font-size: 0.85rem; }
+
+    /* BARRA DISCRETA DE STATUS OFFLINE NO RODAPÉ */
+    .offline-footer {
+      margin-top: 24px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .offline-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .offline-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #a1a1aa;
+      flex-shrink: 0;
+    }
+    .offline-dot.ready { background: #16a34a; }
+    .offline-dot.working { background: #2563eb; }
+    .offline-progress-track {
+      width: 100%;
+      height: 5px;
+      background: #e4e4e7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      display: none;
+    }
+    .offline-progress-track.active { display: block; }
+    .offline-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #18181b;
+      transition: width 0.15s ease;
+    }
+    .offline-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(9, 9, 11, 0.65); z-index: 10050;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff; color: #18181b; border: 1px solid #d4d4d8;
+      border-radius: 8px; padding: 18px 20px; max-width: 380px; width: 100%;
+    }
+    .modal-card p { margin: 0 0 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* LIGHTBOX COM PINÇA DE ZOOM, DUPLO TOQUE, SWIPE E SETAS LATERAIS */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.94);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #lightbox.active { display: flex; }
+
+    .lb-topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 10002;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      background: linear-gradient(to bottom, rgba(9, 9, 11, 0.78), rgba(9, 9, 11, 0));
+      pointer-events: none;
+    }
+    .lb-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f4f4f5;
+      font-size: 0.84rem;
+      min-width: 0;
+      pointer-events: auto;
+    }
+    #lb-counter {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #lb-caption {
+      color: #d4d4d8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 44vw;
+    }
+    .lb-toolbar {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+    .lb-btn {
+      background: rgba(24, 24, 27, 0.86);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      min-width: 42px;
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .lb-btn:active { background: rgba(63, 63, 70, 0.95); }
+
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10002;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(24, 24, 27, 0.72);
+      color: #ffffff;
+      font-size: 2rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      opacity: 0.85;
+      transition: opacity 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .lb-nav:hover { opacity: 1; background: rgba(24, 24, 27, 0.92); }
+    .lb-nav:active { transform: translateY(-50%) scale(0.94); background: rgba(63, 63, 70, 0.95); }
+    .lb-nav.hidden { display: none; }
+    .lb-prev { left: max(12px, env(safe-area-inset-left, 0px)); padding-right: 3px; }
+    .lb-next { right: max(12px, env(safe-area-inset-right, 0px)); padding-left: 3px; }
+
+    #lightbox-img {
+      max-width: 92vw;
+      max-height: 84vh;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.14s ease-out;
+      user-select: none;
+      -webkit-user-drag: none;
+      cursor: grab;
+      will-change: transform;
+      touch-action: none;
+    }
+    #lightbox-img.dragging { transition: none; cursor: grabbing; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 10100; max-width: 92vw; background: #18181b; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.84rem;
+      display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      text-align: center;
+    }
+    #toast.show { display: block; }
+  </style>
+</head>
+<body class="">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="doc-main-title" id="doc-main-title" title="Segure 2 segundos para ativar modo de edição">Portfólio Digital</h1>
+      <div class="controls">
+        <button type="button" class="btn" id="btn-toggle-edit">Editar</button>
+        <button type="button" class="btn" id="btn-save-header" style="display: none;">Salvar HTML</button>
+        <button type="button" class="btn" id="btn-rotate-selected" style="display: none;">Rotacionar 90</button>
+        <button type="button" class="btn" id="btn-move-up" style="display: none;">Mover p/ Cima</button>
+        <button type="button" class="btn" id="btn-move-down" style="display: none;">Mover p/ Baixo</button>
+        <button type="button" class="btn btn-danger-sel" id="btn-delete-selected" style="display: none;">Excluir (1)</button>
+        <button type="button" class="btn" id="btn-open-all">Abrir tudo</button>
+        <button type="button" class="btn" id="btn-close-all">Recolher tudo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portfolio-root" id="portfolio-root">
+    
+    <!-- SEÇÃO 1: DESCARTE (INTOCÁVEL - CÓPIA EXATA DO ORIGINAL) -->
+    <details class="sec-level-1" id="sec-descarte">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">DescArte — Projeto Final (1º Ano, UNESPAR)</span></span></summary>
+      <div class="sec-content">
+        
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Sobre o projeto</span></span></summary>
+          <div class="sec-content">
+            <p>O <em>DescArte</em> é um projeto artístico-investigativo desenvolvido coletivamente no primeiro ano do curso de Artes Visuais (UNESPAR), articulando diversas disciplinas do ateliê e da pesquisa visual. A investigação parte do lixo urbano como espelho do cotidiano, das desigualdades socioespaciais e da "anestesia estética" das cidades — propondo deslocar o olhar automático para aquilo que costumamos ignorar e ressignificar resíduos como matéria-prima poética e crítica.</p>
+            <div class="mosaic-grid"></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Produções coletivas em ateliê</span></span></summary>
+          <div class="sec-content">
+            
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Trajetos — Tridimensional, Laboratório de Materiais e FRG</span></span></summary>
+              <div class="sec-content">
+                <p>Desenvolvido coletivamente, este trabalho representa os trajetos individuais dos integrantes do grupo — o modo como cada um percebe o próprio percurso de casa até o ponto central da pesquisa, sinalizado por uma torre central — com forte inspiração na estrutura visual de jogos de tabuleiro e RPGs.</p>
+                <ul>
+                  <li><strong>Tridimensional:</strong> Modelagem e articulação entre objetos tridimensionais e o plano bidimensional.</li>
+                  <li><strong>Laboratório de Materiais:</strong> Exploração de objetos prontos (<em>ready-made</em>), modelados, modificados e pintados, além da experimentação com diversas tintas e técnicas pictóricas.</li>
+                  <li><strong>Fundamentos do Registro Gráfico (FRG):</strong> Composição visual do mapa e organização espacial pensadas para um ponto de vista fixo (zenital/fotográfico).</li>
+                </ul>
+                <p>A conceituação, o planejamento e a execução ocorreram de modo integrado por todo o grupo: mesmo nos trechos referentes ao percurso de um integrante específico, todos intervieram e participaram ativamente da construção coletiva.</p>
+                <p><strong>Minhas participações diretas:</strong> Disposição dos elementos e composição visual; planejamento do ângulo de visualização e registro fotográfico; construção do trilho do trem, do relevo e da rua com bicicleta; e queima controlada com fogo para criar as bordas irregulares da peça.</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 120.753px; width: 161px; flex: 0 0 161px;"><img data-fn="percursos-descarte-2.jpg" alt="percursos-descarte-2.jpg" decoding="async" style="width: 161px; height: 120.753px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/percursos-descarte-2.jpg.jpg" data-full-src="./percursos-descarte-2.jpg" data-medium-src="./medium/percursos-descarte-2.jpg.jpg"></div><div class="mosaic-tile" style="height: 120.753px; width: 161px; flex: 0 0 161px;"><img data-fn="percursos-descarte.jpg" alt="percursos-descarte.jpg" decoding="async" style="width: 161px; height: 120.753px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/percursos-descarte.jpg.jpg" data-full-src="./percursos-descarte.jpg" data-medium-src="./medium/percursos-descarte.jpg.jpg"></div></div></div>
+              </div>
+            </details>
+
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Terras do Descarte (Cartografia Pictórica) — Desenho, FRG, FLV e Pintura</span></span></summary>
+              <div class="sec-content">
+                <p>Produzido coletivamente, este mapa pictórico traduz de forma territorial a divisão temática da produção, do destino e da permanência do lixo na cidade, bem como seus efeitos sociais. Inspirada nas cartografias das Grandes Navegações, a obra converte categorias temáticas e afetivas em acidentes geográficos — como bacias, ilhas e mares.</p>
+                <ul>
+                  <li><strong>Desenho:</strong> Construção do mapa pictórico a partir da projeção de grãos em uma mesa de luz para traçar a geografia inicial da cartografia.</li>
+                  <li><strong>Pintura:</strong> Exploração do círculo cromático (cores análogas e complementares) não apenas pelo aspecto formal, mas pelos contrastes e sentidos emocionais evocadas por cada zona.</li>
+                  <li><strong>Fundamentos do Registro Gráfico (FRG):</strong> Organização e equilíbrio compositivo do mapa.</li>
+                  <li><strong>Fundamentos da Linguagem Visual (FLV):</strong> Pesquisa de texturas gráficas e pictóricas com materiais riscantes e tintas.</li>
+                </ul>
+                <p>Todo o processo — da conceituação à execução — foi compartilhado sem divisão rígida de áreas por autor, mesclando o gesto de todos a partir de planejamento e discussão prévios.</p>
+                <p><strong>Minhas participações diretas:</strong> Desenhos e representações figurativas com materiais riscantes (especialmente com uso de hachuras); investigação da divisão social e afetiva dos dejetos; e criação das nomeações da cartografia.</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 154.562px; width: 206.078px; flex: 0 0 206.078px;"><img data-fn="cartografia-terras-descarte-2.jpg" alt="cartografia-terras-descarte-2.jpg" decoding="async" style="width: 154.562px; height: 206.078px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/cartografia-terras-descarte-2.jpg.jpg" data-full-src="./cartografia-terras-descarte-2.jpg" data-medium-src="./medium/cartografia-terras-descarte-2.jpg.jpg" data-rotation="270"></div><div class="mosaic-tile" style="height: 154.562px; width: 115.922px; flex: 0 0 115.922px;"><img data-fn="cartografia-terras-descarte.jpg" alt="cartografia-terras-descarte.jpg" decoding="async" style="width: 115.922px; height: 154.562px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/cartografia-terras-descarte.jpg.jpg" data-full-src="./cartografia-terras-descarte.jpg" data-medium-src="./medium/cartografia-terras-descarte.jpg.jpg"></div></div></div>
+                
+                <details class="sec-level-4" open="">
+                  <summary class="sum-level-4"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Processo de criação</span></span></summary>
+                  <div class="sec-content">
+                    <div class="mosaic-grid">
+                      <div class="mosaic-row"><div class="mosaic-tile" style="height: 125.333px; width: 94px; flex: 0 0 94px;"><img data-fn="processo-cartografia-projeção.jpg" alt="processo-cartografia-projeção.jpg" decoding="async" style="width: 94px; height: 125.333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia-proje%C3%A7%C3%A3o.jpg.jpg" data-full-src="./processo-cartografia-proje%C3%A7%C3%A3o.jpg" data-medium-src="./medium/processo-cartografia-proje%C3%A7%C3%A3o.jpg.jpg"></div><div class="mosaic-tile" style="height: 125.333px; width: 94px; flex: 0 0 94px;"><img data-fn="processo-cartografia.jpg" alt="processo-cartografia.jpg" decoding="async" style="width: 94px; height: 125.333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia.jpg.jpg" data-full-src="./processo-cartografia.jpg" data-medium-src="./medium/processo-cartografia.jpg.jpg"></div><div class="mosaic-tile" style="height: 125.333px; width: 94px; flex: 0 0 94px;"><img data-fn="processo-cartografia-desenho.jpg" alt="processo-cartografia-desenho.jpg" decoding="async" style="width: 94px; height: 125.333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia-desenho.jpg.jpg" data-full-src="./processo-cartografia-desenho.jpg" data-medium-src="./medium/processo-cartografia-desenho.jpg.jpg"></div></div></div>
+                  </div>
+                </details>
+              </div>
+            </details>
+
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Carnaval — Laboratório de Materiais e Desenho</span></span></summary>
+              <div class="sec-content">
+                <p>Criado coletivamente, o título deste trabalho dialoga diretamente com sua metodologia: um processo aberto, desordenado e não linear, construído a partir de descartes trazidos de casa por cada integrante e explorados livremente sobre o suporte. A obra dialoga com os vestígios materiais que a própria festa deixa para trás, atravessados por memórias, afetos, coletividade e subjetividade. Desde o início, a proposta partiu da desordem e do acúmulo para investigar como, mesmo em meio ao caos, emerge uma intencionalidade compositiva — visível nas bordas, nos saltos tridimensionais dos objetos e nos novos significados criados pelo encontro dos materiais.</p>
+                <ul>
+                  <li><strong>Desenho:</strong> Exploração de materiais não convencionais sobre suporte plano.</li>
+                  <li><strong>Laboratório de Materiais:</strong> Ressignificação de objetos descartados e procedimentos de <em>assemblage</em>.</li>
+                </ul>
+                <p>A execução ocorreu de forma totalmente integrada, sem delimitação de zonas individuais, negociando coletivamente a natureza desse "caos" ao longo do fazer.</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 246.006px; width: 328px; flex: 0 0 328px;"><img data-fn="carnaval-descarte.jpg" alt="carnaval-descarte.jpg" decoding="async" style="width: 328px; height: 246.006px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/carnaval-descarte.jpg.jpg" data-full-src="./carnaval-descarte.jpg" data-medium-src="./medium/carnaval-descarte.jpg.jpg"></div></div></div>
+              </div>
+            </details>
+
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Trajetos (Pré-concepção) — Fundamentos do Registro Gráfico</span></span></summary>
+              <div class="sec-content">
+                <p>Trabalho coletivo que funcionou como estudo preparatório e experimentação formal para <em>Trajetos</em>. Durante o processo, o grupo testou soluções compositivas e recursos visuais e simbólicos — como a espiral — para conceituar os diferentes pontos de partida e trajetos individuais que se sobrepõem rumo ao destino final.</p>
+                <p><strong>Minhas participações diretas:</strong> Exploração principal das texturas e elementos de contraste, além da organização compositiva e do equilíbrio de pesos visuais.</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 233.186px; width: 328px; flex: 0 0 328px;"><img data-fn="image21.jpg" alt="image21.jpg" decoding="async" style="width: 233.186px; height: 328px; transform: translate(-50%, -50%) rotate(90deg);" data-ratio="1.4066" data-base-ratio="0.7109" data-thumb-src="./thumbs/image21.jpg.jpg" data-full-src="./image21.jpg" data-medium-src="./medium/image21.jpg.jpg" data-rotation="90"></div></div></div>
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Intervenção urbana</span></span></summary>
+          <div class="sec-content">
+            <p>As intervenções urbanas tiveram como eixo central o deslocamento do olhar cotidiano: trazer à altura dos olhos o lixo que costuma permanecer invisibilizado no chão. A proposta buscou provocar os transeuntes da região central (com foco na Praça XV) a notar esses resíduos, utilizando o próprio lixo como suporte e matéria da ação — prendendo objetos descartados em postes e colando cartazes e lambe-lambes que convocam à reflexão sobre origem, consumo, impactos e políticas de cuidado ou ocultamento do espaço urbano.</p>
+            <p>Essas questões também orientam o curta-metragem produzido a partir de abordagens e relatos de pedestres no calçadão da Rua XV, discutindo as relações socioeconômicas do lixo, bem como as memórias e afetos que os objetos descartados carregam.</p>
+            
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Intervenção e Lambe-lambe (Arredores da Praça do Largo) — Tridimensional</span></span></summary>
+              <div class="sec-content">
+                <p>Nos arredores do centro de Curitiba, as intervenções foram distribuídas como uma trilha ao longo dos fluxos mais intensos de passagem, permitindo que os pedestres conectassem uma ação à outra durante o caminhar.</p>
+                <p><strong>Minhas participações diretas:</strong> Escolha estratégica dos pontos de instalação e dos modos de fixação ou escrita, pensando a cidade como suporte e a composição visual a partir do campo de visão de quem passa. Destacam-se: o uso de papelão descartado no próprio chão como suporte para um comando que direcionava o olhar ao lixo logo abaixo; a intervenção em uma escada, onde o desnível obriga o pedestre a encarar o trabalho ao descer; e a fixação de uma garrafa no poste à altura do olhar, ação que imediatamente despertou a atenção e a parada de transeuntes.</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 214.667px; width: 161px; flex: 0 0 161px;"><img data-fn="intervenção-1.jpg" alt="intervenção-1.jpg" decoding="async" style="width: 161px; height: 214.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-1.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-1.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-1.jpg.jpg"></div><div class="mosaic-tile" style="height: 214.667px; width: 161px; flex: 0 0 161px;"><img data-fn="intervenção.jpg" alt="intervenção.jpg" decoding="async" style="width: 161px; height: 214.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 140.444px; width: 105.333px; flex: 0 0 105.333px;"><img data-fn="intervenção-3.jpg" alt="intervenção-3.jpg" decoding="async" style="width: 105.333px; height: 140.444px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-3.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-3.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-3.jpg.jpg"></div><div class="mosaic-tile" style="height: 140.444px; width: 105.333px; flex: 0 0 105.333px;"><img data-fn="lambe-lambe.jpg" alt="lambe-lambe.jpg" decoding="async" style="width: 105.333px; height: 140.444px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/lambe-lambe.jpg.jpg" data-full-src="./lambe-lambe.jpg" data-medium-src="./medium/lambe-lambe.jpg.jpg"></div><div class="mosaic-tile" style="height: 140.444px; width: 105.333px; flex: 0 0 105.333px;"><img data-fn="intervenção-2.jpg" alt="intervenção-2.jpg" decoding="async" style="width: 105.333px; height: 140.444px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-2.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-2.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-2.jpg.jpg"></div></div></div>
+              </div>
+            </details>
+
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Curta-metragem e Mural Coletivo (Calçadão da Rua XV de Novembro)</span></span></summary>
+              <div class="sec-content">
+                <p>O curta reúne relatos gravados em áudio com pedestres que participaram da proposta do mural coletivo instalado no calçadão da Rua XV de Novembro. A ação buscou evidenciar que cada resíduo guarda uma memória, um trajeto e uma subjetividade, funcionando como vestígio dos hábitos de quem passou por ali.</p>
+                <p><strong>Minhas participações diretas:</strong> Idealização da proposta e edição de vídeo e áudio.</p>
+                <div class="video-box">
+                  <video controls="" playsinline="" preload="metadata" data-fn="curta descarte.mp4" id="portfolio-video" data-loaded="1" src="./curta%20descarte.mp4"></video>
+                  <div class="video-caption">Curta-metragem: DescArte — Relatos e Mural Coletivo (Rua XV de Novembro, 1m32s)</div>
+                </div>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 92.4896px; width: 69.3672px; flex: 0 0 69.3672px;"><img data-fn="IMG_2080.jpg" alt="IMG_2080.jpg" decoding="async" style="width: 69.3672px; height: 92.4896px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_2080.jpg.jpg" data-full-src="./IMG_2080.jpg" data-medium-src="./medium/IMG_2080.jpg.jpg"></div><div class="mosaic-tile" style="height: 92.4896px; width: 123.316px; flex: 0 0 123.316px;"><img data-fn="IMG_2131.jpg" alt="IMG_2131.jpg" decoding="async" style="width: 123.316px; height: 92.4896px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_2131.jpg.jpg" data-full-src="./IMG_2131.jpg" data-medium-src="./medium/IMG_2131.jpg.jpg"></div><div class="mosaic-tile" style="height: 92.4896px; width: 123.316px; flex: 0 0 123.316px;"><img data-fn="IMG_2132.jpg" alt="IMG_2132.jpg" decoding="async" style="width: 123.316px; height: 92.4896px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_2132.jpg.jpg" data-full-src="./IMG_2132.jpg" data-medium-src="./medium/IMG_2132.jpg.jpg"></div></div></div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Extras</span></span></summary>
+          <div class="sec-content">
+            
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Gravura com lixos e dejetos</span></span></summary>
+              <div class="sec-content">
+                <p>Experimentação utilizando resíduos coletados como matrizes</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 246.006px; width: 328px; flex: 0 0 328px;"><img data-fn="gravura-com-lixo.jpg" alt="gravura-com-lixo.jpg" decoding="async" style="width: 246.006px; height: 328px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/gravura-com-lixo.jpg.jpg" data-full-src="./gravura-com-lixo.jpg" data-medium-src="./medium/gravura-com-lixo.jpg.jpg" data-rotation="270"></div></div></div>
+              </div>
+            </details>
+
+            <details class="sec-level-3" open="">
+              <summary class="sum-level-3"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Vetorização das gravuras — Tratamento de Imagem e Fundamentos da Linguagem Visual (FLV)</span></span></summary>
+              <div class="sec-content">
+                <p>Digitalização e vetorização das gravuras produzidas com resíduos para aplicação como texturas gráficas nos materiais digitais de apresentação do projeto.</p>
+                <div class="mosaic-grid">
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 58.2141px; width: 69.6416px; flex: 0 0 69.6416px;"><img data-fn="1txt.jpg" alt="1txt.jpg" decoding="async" style="width: 69.6416px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.1963" data-base-ratio="1.1963" data-thumb-src="./thumbs/1txt.jpg.jpg" data-full-src="./1txt.jpg" data-medium-src="./medium/1txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 57.306px; flex: 0 0 57.306px;"><img data-fn="2txt.jpg" alt="2txt.jpg" decoding="async" style="width: 57.306px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9844" data-base-ratio="0.9844" data-thumb-src="./thumbs/2txt.jpg.jpg" data-full-src="./2txt.jpg" data-medium-src="./medium/2txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 66.5329px; flex: 0 0 66.5329px;"><img data-fn="3txt.jpg" alt="3txt.jpg" decoding="async" style="width: 66.5329px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.1429" data-base-ratio="1.1429" data-thumb-src="./thumbs/3txt.jpg.jpg" data-full-src="./3txt.jpg" data-medium-src="./medium/3txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 56.8519px; flex: 0 0 56.8519px;"><img data-fn="4txt.jpg" alt="4txt.jpg" decoding="async" style="width: 56.8519px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9766" data-base-ratio="0.9766" data-thumb-src="./thumbs/4txt.jpg.jpg" data-full-src="./4txt.jpg" data-medium-src="./medium/4txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 53.6676px; flex: 0 0 53.6676px;"><img data-fn="5txt.jpg" alt="5txt.jpg" decoding="async" style="width: 53.6676px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9219" data-base-ratio="0.9219" data-thumb-src="./thumbs/5txt.jpg.jpg" data-full-src="./5txt.jpg" data-medium-src="./medium/5txt.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 68.9081px; width: 59.2196px; flex: 0 0 59.2196px;"><img data-fn="6txt.jpg" alt="6txt.jpg" decoding="async" style="width: 59.2196px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.8594" data-base-ratio="0.8594" data-thumb-src="./thumbs/6txt.jpg.jpg" data-full-src="./6txt.jpg" data-medium-src="./medium/6txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 67.8331px; flex: 0 0 67.8331px;"><img data-fn="7txt.jpg" alt="7txt.jpg" decoding="async" style="width: 67.8331px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9844" data-base-ratio="0.9844" data-thumb-src="./thumbs/7txt.jpg.jpg" data-full-src="./7txt.jpg" data-medium-src="./medium/7txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 71.1338px; flex: 0 0 71.1338px;"><img data-fn="8txt.jpg" alt="8txt.jpg" decoding="async" style="width: 71.1338px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0323" data-base-ratio="1.0323" data-thumb-src="./thumbs/8txt.jpg.jpg" data-full-src="./8txt.jpg" data-medium-src="./medium/8txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 72.8979px; flex: 0 0 72.8979px;"><img data-fn="9txt.jpg" alt="9txt.jpg" decoding="async" style="width: 72.8979px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0579" data-base-ratio="1.0579" data-thumb-src="./thumbs/9txt.jpg.jpg" data-full-src="./9txt.jpg" data-medium-src="./medium/9txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 13.9952px; flex: 0 0 13.9952px;"><img data-fn="moldura_direita.jpg" alt="moldura_direita.jpg" decoding="async" style="width: 13.9952px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.2031" data-base-ratio="0.2031" data-thumb-src="./thumbs/moldura_direita.jpg.jpg" data-full-src="./moldura_direita.jpg" data-medium-src="./medium/moldura_direita.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 12.9203px; flex: 0 0 12.9203px;"><img data-fn="moldura_esquerda.jpg" alt="moldura_esquerda.jpg" decoding="async" style="width: 12.9203px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.1875" data-base-ratio="0.1875" data-thumb-src="./thumbs/moldura_esquerda.jpg.jpg" data-full-src="./moldura_esquerda.jpg" data-medium-src="./medium/moldura_esquerda.jpg.jpg"></div></div></div>
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+      </div>
+    </details>
+
+    <!-- SEÇÃO 2: DESENHO -->
+    <details class="sec-level-1" id="sec-desenho">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Desenho — Perspectiva, Observação e Variações Gráficas</span></span></summary>
+      <div class="sec-content">
+        <p>Representação espacial e construção do olhar. Geometria de formas em perspectiva e o desenho de observação de cenários reais. Esboços gestuais e estudos de variação de linguagem (registros caligráficos, geométricos e orgânicos).</p>
+        
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Perspectiva e Geometria</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 152.117px; width: 85.566px; flex: 0 0 85.566px;"><img data-fn="IMG-20250430-WA0120.jpeg" alt="Perspectiva 4" style="width: 85.566px; height: 152.117px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250430-WA0120.jpeg.jpg" data-full-src="./IMG-20250430-WA0120.jpeg" data-medium-src="./medium/IMG-20250430-WA0120.jpeg.jpg"></div><div class="mosaic-tile" style="height: 152.117px; width: 270.434px; flex: 0 0 270.434px;"><img data-fn="IMG-20250507-WA0156.jpeg" alt="Perspectiva 6" style="width: 270.434px; height: 152.117px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250507-WA0156.jpeg.jpg" data-full-src="./IMG-20250507-WA0156.jpeg" data-medium-src="./medium/IMG-20250507-WA0156.jpeg.jpg"></div></div></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Observação e Variações Gráficas</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 96.0009px; width: 72.0007px; flex: 0 0 72.0007px;"><img data-fn="IMG_20250514_215301.jpg" alt="Desenho Cruz" style="width: 72.0007px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250514_215301.jpg.jpg" data-full-src="./IMG_20250514_215301.jpg" data-medium-src="./medium/IMG_20250514_215301.jpg.jpg"></div><div class="mosaic-tile" style="height: 96.0009px; width: 72.0007px; flex: 0 0 72.0007px;"><img data-fn="IMG_20250925_123348.jpg" alt="Desenho Cruz Caderno" style="width: 72.0007px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_123348.jpg.jpg" data-full-src="./IMG_20250925_123348.jpg" data-medium-src="./medium/IMG_20250925_123348.jpg.jpg"></div><div class="mosaic-tile" style="height: 96.0009px; width: 127.998px; flex: 0 0 127.998px;"><img data-fn="IMG_20250910_194213.jpg" alt="Variações Gráficas Velas" style="width: 127.998px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_20250910_194213.jpg.jpg" data-full-src="./IMG_20250910_194213.jpg" data-medium-src="./medium/IMG_20250910_194213.jpg.jpg"></div><div class="mosaic-tile" style="height: 96.0009px; width: 72.0007px; flex: 0 0 72.0007px;"><img data-fn="IMG_20250925_201909.jpg" alt="Esboço Gestual" style="width: 72.0007px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_201909.jpg.jpg" data-full-src="./IMG_20250925_201909.jpg" data-medium-src="./medium/IMG_20250925_201909.jpg.jpg"></div></div></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Transfiguração</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 82.5613px; width: 110.079px; flex: 0 0 110.079px;"><img data-fn="IMG_20250918_194947.jpg" alt="Referência Paisagem" style="width: 110.079px; height: 82.5613px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_20250918_194947.jpg.jpg" data-full-src="./IMG_20250918_194947.jpg" data-medium-src="./medium/IMG_20250918_194947.jpg.jpg"></div><div class="mosaic-tile" style="height: 82.5613px; width: 61.921px; flex: 0 0 61.921px;"><img data-fn="IMG_20250924_221657.jpg" alt="Pareidolia 1" style="width: 61.921px; height: 82.5613px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250924_221657.jpg.jpg" data-full-src="./IMG_20250924_221657.jpg" data-medium-src="./medium/IMG_20250924_221657.jpg.jpg"></div><div class="mosaic-tile" style="height: 82.5613px; width: 61.921px; flex: 0 0 61.921px;"><img data-fn="IMG_20250925_193700.jpg" alt="Pareidolia 2" style="width: 61.921px; height: 82.5613px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_193700.jpg.jpg" data-full-src="./IMG_20250925_193700.jpg" data-medium-src="./medium/IMG_20250925_193700.jpg.jpg"></div><div class="mosaic-tile" style="height: 82.5613px; width: 110.079px; flex: 0 0 110.079px;"><img data-fn="IMG_20250925_203517.jpg" alt="Pareidolia 3" style="width: 82.5613px; height: 110.079px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_203517.jpg.jpg" data-full-src="./IMG_20250925_203517.jpg" data-medium-src="./medium/IMG_20250925_203517.jpg.jpg" data-rotation="270"></div></div></div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- SEÇÃO 3: PINTURA -->
+    <details class="sec-level-1" id="sec-pintura">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Pintura — Valoração, Cor e Paisagem</span></span></summary>
+      <div class="sec-content">
+        <p>Produções focadas no comportamento da luz, valoração, matiz e saturação. Sólidos geométricos em guache, paisagens e objetos em tinta à óleo.</p>
+        <div class="mosaic-grid">
+          <!-- Guache -->
+          <!-- Óleo -->
+        <div class="mosaic-row"><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0131.jpeg" alt="Guache 1" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0131.jpeg.jpg" data-full-src="./IMG-20250514-WA0131.jpeg" data-medium-src="./medium/IMG-20250514-WA0131.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0133.jpeg" alt="Guache 3" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0133.jpeg.jpg" data-full-src="./IMG-20250514-WA0133.jpeg" data-medium-src="./medium/IMG-20250514-WA0133.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0132.jpeg" alt="Guache 2" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0132.jpeg.jpg" data-full-src="./IMG-20250514-WA0132.jpeg" data-medium-src="./medium/IMG-20250514-WA0132.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250430-WA0100.jpeg" alt="Perspectiva 2" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250430-WA0100.jpeg.jpg" data-full-src="./IMG-20250430-WA0100.jpeg" data-medium-src="./medium/IMG-20250430-WA0100.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250430-WA0104.jpeg" alt="Perspectiva 3" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250430-WA0104.jpeg.jpg" data-full-src="./IMG-20250430-WA0104.jpeg" data-medium-src="./medium/IMG-20250430-WA0104.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0135.jpeg" alt="Guache 4" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0135.jpeg.jpg" data-full-src="./IMG-20250514-WA0135.jpeg" data-medium-src="./medium/IMG-20250514-WA0135.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20250903_201639.jpg" alt="Óleo Jarra Processo" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250903_201639.jpg.jpg" data-full-src="./IMG_20250903_201639.jpg" data-medium-src="./medium/IMG_20250903_201639.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20250903_203807.jpg" alt="Óleo Jarra Final" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250903_203807.jpg.jpg" data-full-src="./IMG_20250903_203807.jpg" data-medium-src="./medium/IMG_20250903_203807.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20251008_203335.jpg" alt="Óleo Urbano 1" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251008_203335.jpg.jpg" data-full-src="./IMG_20251008_203335.jpg" data-medium-src="./medium/IMG_20251008_203335.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20251029_202724.jpg" alt="Óleo Urbano 2" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251029_202724.jpg.jpg" data-full-src="./IMG_20251029_202724.jpg" data-medium-src="./medium/IMG_20251029_202724.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20251105_204152.jpg" alt="Óleo Urbano 3" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251105_204152.jpg.jpg" data-full-src="./IMG_20251105_204152.jpg" data-medium-src="./medium/IMG_20251105_204152.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 170.222px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG_20251112_204943.jpg" alt="Óleo Paisagem 1" style="width: 127.667px; height: 170.222px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251112_204943.jpg.jpg" data-full-src="./IMG_20251112_204943.jpg" data-medium-src="./medium/IMG_20251112_204943.jpg.jpg"></div><div class="mosaic-tile" style="height: 170.222px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG_20251211_184753.jpg" alt="Óleo Paisagem 3" style="width: 127.667px; height: 170.222px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251211_184753.jpg.jpg" data-full-src="./IMG_20251211_184753.jpg" data-medium-src="./medium/IMG_20251211_184753.jpg.jpg"></div><div class="mosaic-tile" style="height: 170.222px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG_20251118_174050.jpg" alt="Óleo Paisagem 2" style="width: 127.667px; height: 170.222px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251118_174050.jpg.jpg" data-full-src="./IMG_20251118_174050.jpg" data-medium-src="./medium/IMG_20251118_174050.jpg.jpg"></div></div><div class="mosaic-break"></div></div>
+      </div>
+    </details>
+
+    <!-- SEÇÃO 4: TRIDIMENSIONAL -->
+    <details class="sec-level-1" id="sec-tridimensional">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Tridimensional — Modelagem em Argila</span></span></summary>
+      <div class="sec-content">
+        <p>Modelagem em argila, experimentação figurativa.</p>
+        <div class="mosaic-grid">
+          <div class="mosaic-row"><div class="mosaic-tile" style="height: 124.801px; width: 166.398px; flex: 0 0 166.398px;"><img data-fn="IMG-20250513-WA0116.jpg" alt="Peixe Argila" style="width: 166.398px; height: 124.801px; transform: translate(-50%, -50%) rotate(180deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG-20250513-WA0116.jpg.jpg" data-full-src="./IMG-20250513-WA0116.jpg" data-medium-src="./medium/IMG-20250513-WA0116.jpg.jpg" data-rotation="180"></div><div class="mosaic-tile" style="height: 124.801px; width: 70.2008px; flex: 0 0 70.2008px;"><img data-fn="IMG-20250527-WA0166.jpeg" alt="Rosto Argila 1" style="width: 70.2008px; height: 124.801px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0166.jpeg.jpg" data-full-src="./IMG-20250527-WA0166.jpeg" data-medium-src="./medium/IMG-20250527-WA0166.jpeg.jpg"></div><div class="mosaic-tile" style="height: 124.801px; width: 70.2008px; flex: 0 0 70.2008px;"><img data-fn="IMG-20250527-WA0168.jpeg" alt="Rosto Argila 2" style="width: 70.2008px; height: 124.801px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0168.jpeg.jpg" data-full-src="./IMG-20250527-WA0168.jpeg" data-medium-src="./medium/IMG-20250527-WA0168.jpeg.jpg"></div><div class="mosaic-tile" style="height: 124.801px; width: 70.2008px; flex: 0 0 70.2008px;"><img data-fn="IMG-20250603-WA0120.jpeg" alt="Boca Argila" style="width: 70.2008px; height: 124.801px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250603-WA0120.jpeg.jpg" data-full-src="./IMG-20250603-WA0120.jpeg" data-medium-src="./medium/IMG-20250603-WA0120.jpeg.jpg"></div></div></div>
+        <div class="video-box">
+          <video controls="" playsinline="" preload="metadata" data-fn="VID-20250603-WA0116.mp4" data-loaded="1" src="./VID-20250603-WA0116.mp4"></video>
+          <div class="video-caption">Registro de processo: Modelagem em argila</div>
+        </div>
+      </div>
+    </details>
+
+    <!-- SEÇÃO 5: ILUSTRAÇÃO DIGITAL, COLAGEM E PRODUÇÃO PESSOAL -->
+    <details class="sec-level-1" id="sec-ilustracao-colagem">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ilustração Digital, Colagem e Produção Pessoal</span></span></summary>
+      <div class="sec-content">
+        <p>Experimentação de materiais e expressão pessoal</p>
+        
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ilustrações Digitais</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 78.3768px; width: 78.3768px; flex: 0 0 78.3768px;"><img data-fn="muri_lo.fm_1709580929_3316527674077629953_7212802599.webp" alt="Face Nuvem 1" style="width: 78.3768px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674077629953_7212802599.webp"></div><div class="mosaic-tile" style="height: 78.3768px; width: 78.3768px; flex: 0 0 78.3768px;"><img data-fn="muri_lo.fm_1709580929_3316527674077656102_7212802599.webp" alt="Face Nuvem 2" style="width: 78.3768px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674077656102_7212802599.webp"></div><div class="mosaic-tile" style="height: 78.3768px; width: 78.3768px; flex: 0 0 78.3768px;"><img data-fn="muri_lo.fm_1709580929_3316527674144609696_7212802599.webp" alt="Face Nuvem 3" style="width: 78.3768px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674144609696_7212802599.webp"></div><div class="mosaic-tile" style="height: 78.3768px; width: 58.7826px; flex: 0 0 58.7826px;"><img data-fn="IMG_20260408_022630.jpg" alt="Fantasma Biscuit" style="width: 58.7826px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260408_022630.jpg.jpg" data-full-src="./IMG_20260408_022630.jpg" data-medium-src="./medium/IMG_20260408_022630.jpg.jpg"></div><div class="mosaic-tile" style="height: 78.3768px; width: 44.087px; flex: 0 0 44.087px;"><img data-fn="IMG-20250617-WA0049.jpeg" alt="Esboço Digital" style="width: 44.087px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250617-WA0049.jpeg.jpg" data-full-src="./IMG-20250617-WA0049.jpeg" data-medium-src="./medium/IMG-20250617-WA0049.jpeg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 116.667px; width: 116.667px; flex: 0 0 116.667px;"><img data-fn="muri_lo.fm_1714798003_3360291660775092022_7212802599 (1).jpg" alt="Retrato 1" style="width: 116.667px; height: 116.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg.jpg"></div><div class="mosaic-tile" style="height: 116.667px; width: 116.667px; flex: 0 0 116.667px;"><img data-fn="muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg" alt="Retrato 3" style="width: 116.667px; height: 116.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg.jpg"></div><div class="mosaic-tile" style="height: 116.667px; width: 116.667px; flex: 0 0 116.667px;"><img data-fn="muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg" alt="Retrato 2" style="width: 116.667px; height: 116.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 178px; width: 178px; flex: 0 0 178px;"><img data-fn="IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_0.webp" alt="Ilustração PB" style="width: 178px; height: 178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_0.webp"></div><div class="mosaic-tile" style="height: 178px; width: 178px; flex: 0 0 178px;"><img data-fn="IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_1.webp" alt="Pixel Art" style="width: 178px; height: 178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_1.webp"></div></div></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Colagens, Stencil e Cadernos</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 83.8751px; width: 47.1798px; flex: 0 0 47.1798px;"><img alt="1000375584.jpg" style="width: 47.1798px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./1000375584.jpg" data-fn="1000375584.jpg" decoding="async" data-thumb-src="./thumbs/1000375584.jpg.jpg" data-medium-src="./medium/1000375584.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 47.1546px; flex: 0 0 47.1546px;"><img alt="1000375581.jpg" style="width: 47.1546px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5622" data-base-ratio="0.5622" data-full-src="./1000375581.jpg" data-fn="1000375581.jpg" decoding="async" data-thumb-src="./thumbs/1000375581.jpg.jpg" data-medium-src="./medium/1000375581.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 149.113px; flex: 0 0 149.113px;"><img data-fn="IMG-20250412-WA0082.jpg" alt="Sketchbook 5" style="width: 149.113px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250412-WA0082.jpg.jpg" data-full-src="./IMG-20250412-WA0082.jpg" data-medium-src="./medium/IMG-20250412-WA0082.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 47.3978px; flex: 0 0 47.3978px;"><img alt="1000375580.jpg" data-ratio="0.5651" style="width: 47.3978px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-base-ratio="0.5651" data-full-src="./1000375580.jpg" data-fn="1000375580.jpg" decoding="async" data-thumb-src="./thumbs/1000375580.jpg.jpg" data-medium-src="./medium/1000375580.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 47.1546px; flex: 0 0 47.1546px;"><img alt="1000375595.jpg" style="width: 47.1546px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5622" data-base-ratio="0.5622" data-full-src="./1000375595.jpg" data-fn="1000375595.jpg" decoding="async" data-thumb-src="./thumbs/1000375595.jpg.jpg" data-medium-src="./medium/1000375595.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250414-WA0115.jpg" alt="Sketchbook 6" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250414-WA0115.jpg.jpg" data-full-src="./IMG-20250414-WA0115.jpg" data-medium-src="./medium/IMG-20250414-WA0115.jpg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0132.jpeg" alt="Sketchbook 1" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0132.jpeg.jpg" data-full-src="./IMG-20250526-WA0132.jpeg" data-medium-src="./medium/IMG-20250526-WA0132.jpeg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0135.jpeg" alt="Sketchbook 2" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0135.jpeg.jpg" data-full-src="./IMG-20250526-WA0135.jpeg" data-medium-src="./medium/IMG-20250526-WA0135.jpeg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0137.jpeg" alt="Sketchbook 3" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0137.jpeg.jpg" data-full-src="./IMG-20250526-WA0137.jpeg" data-medium-src="./medium/IMG-20250526-WA0137.jpeg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0162.jpeg" alt="Sketchbook 4" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0162.jpeg.jpg" data-full-src="./IMG-20250526-WA0162.jpeg" data-medium-src="./medium/IMG-20250526-WA0162.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 106.039px; width: 59.6471px; flex: 0 0 59.6471px;"><img data-fn="IMG-20250527-WA0142.jpeg" alt="Caderno 4" style="width: 59.6471px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0142.jpeg.jpg" data-full-src="./IMG-20250527-WA0142.jpeg" data-medium-src="./medium/IMG-20250527-WA0142.jpeg.jpg"></div><div class="mosaic-tile" style="height: 106.039px; width: 59.6471px; flex: 0 0 59.6471px;"><img data-fn="IMG-20250527-WA0135.jpeg" alt="Caderno 3" style="width: 59.6471px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0135.jpeg.jpg" data-full-src="./IMG-20250527-WA0135.jpeg" data-medium-src="./medium/IMG-20250527-WA0135.jpeg.jpg"></div><div class="mosaic-tile" style="height: 106.039px; width: 59.6471px; flex: 0 0 59.6471px;"><img data-fn="IMDownloader_muri_lo.fm_highlight_3979244914838246261.webp" alt="Textura Cartazes" style="width: 59.6471px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./IMDownloader_muri_lo.fm_highlight_3979244914838246261.webp"></div><div class="mosaic-tile" style="height: 106.039px; width: 79.5294px; flex: 0 0 79.5294px;"><img data-fn="IMG_20260905_005715.jpg" alt="Stencil 3" style="width: 79.5294px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260905_005715.jpg.jpg" data-full-src="./IMG_20260905_005715.jpg" data-medium-src="./medium/IMG_20260905_005715.jpg.jpg"></div><div class="mosaic-tile" style="height: 106.039px; width: 79.5294px; flex: 0 0 79.5294px;"><img data-fn="IMG_20260904_232813.jpg" alt="Stencil 2" style="width: 79.5294px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260904_232813.jpg.jpg" data-full-src="./IMG_20260904_232813.jpg" data-medium-src="./medium/IMG_20260904_232813.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 169.697px; width: 127.273px; flex: 0 0 127.273px;"><img data-fn="IMG_20251112_221106.jpg" alt="Colagem 1" style="width: 127.273px; height: 169.697px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251112_221106.jpg.jpg" data-full-src="./IMG_20251112_221106.jpg" data-medium-src="./medium/IMG_20251112_221106.jpg.jpg"></div><div class="mosaic-tile" style="height: 169.697px; width: 95.4545px; flex: 0 0 95.4545px;"><img data-fn="IMG_20251113_135428.jpg" alt="Colagem 2" style="width: 95.4545px; height: 169.697px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG_20251113_135428.jpg.jpg" data-full-src="./IMG_20251113_135428.jpg" data-medium-src="./medium/IMG_20251113_135428.jpg.jpg"></div><div class="mosaic-tile" style="height: 169.697px; width: 127.273px; flex: 0 0 127.273px;"><img data-fn="IMG_20251124_214843.jpg" alt="Colagem 3" style="width: 127.273px; height: 169.697px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251124_214843.jpg.jpg" data-full-src="./IMG_20251124_214843.jpg" data-medium-src="./medium/IMG_20251124_214843.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 170.883px; width: 227.838px; flex: 0 0 227.838px;"><img data-fn="IMG-20250725-WA0005.jpg" alt="Caderno Pessoal 2" style="width: 227.838px; height: 170.883px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG-20250725-WA0005.jpg.jpg" data-full-src="./IMG-20250725-WA0005.jpg" data-medium-src="./medium/IMG-20250725-WA0005.jpg.jpg"></div><div class="mosaic-tile" style="height: 170.883px; width: 128.162px; flex: 0 0 128.162px;"><img data-fn="IMG-20250725-WA0000.jpg" alt="Caderno Pessoal 1" style="width: 128.162px; height: 170.883px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG-20250725-WA0000.jpg.jpg" data-full-src="./IMG-20250725-WA0000.jpg" data-medium-src="./medium/IMG-20250725-WA0000.jpg.jpg"></div></div></div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- SEÇÃO 6: FOTOGRAFIA -->
+    <details class="sec-level-1" id="sec-fotografia">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Fotografia — Registros Autorais</span></span></summary>
+      <div class="sec-content">
+        <p>Exploração do contraste, silhueta e composição.</p>
+        <div class="mosaic-grid">
+          <div class="mosaic-row"><div class="mosaic-tile" style="height: 105.825px; width: 105.825px; flex: 0 0 105.825px;"><img data-fn="muri_lo.fm_1759716576_3737095961530198927_7212802599.webp" alt="Igreja 6" style="width: 105.825px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961530198927_7212802599.webp"></div><div class="mosaic-tile" style="height: 105.825px; width: 105.825px; flex: 0 0 105.825px;"><img data-fn="muri_lo.fm_1759716576_3737095961521799229_7212802599.webp" alt="Pássaro 2" style="width: 105.825px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521799229_7212802599.webp"></div><div class="mosaic-tile" style="height: 105.825px; width: 105.825px; flex: 0 0 105.825px;"><img data-fn="muri_lo.fm_1759716576_3737095961521777895_7212802599.webp" alt="Pássaro 1" style="width: 105.825px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521777895_7212802599.webp"></div><div class="mosaic-tile" style="height: 105.825px; width: 59.5263px; flex: 0 0 59.5263px;"><img data-fn="IMDownloader_muri_lo.fm_highlight_3463067966355417285.webp" alt="Igreja 1" style="width: 59.5263px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./IMDownloader_muri_lo.fm_highlight_3463067966355417285.webp"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 194.5px; width: 194.5px; flex: 0 0 194.5px;"><img data-fn="muri_lo.fm_1759716576_3737095961521751362_7212802599.webp" alt="Igreja 4" style="width: 194.5px; height: 194.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521751362_7212802599.webp"></div><div class="mosaic-tile" style="height: 194.5px; width: 194.5px; flex: 0 0 194.5px;"><img data-fn="muri_lo.fm_1759716576_3737095961513400081_7212802599.webp" alt="Igreja 3" style="width: 194.5px; height: 194.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961513400081_7212802599.webp"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 127.667px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="muri_lo.fm_1759716836_3737098147861432668_7212802599.webp" alt="Natureza 2" style="width: 127.667px; height: 127.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147861432668_7212802599.webp"></div><div class="mosaic-tile" style="height: 127.667px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="muri_lo.fm_1759716836_3737098147920206474_7212802599.webp" alt="Urbano" style="width: 127.667px; height: 127.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147920206474_7212802599.webp"></div><div class="mosaic-tile" style="height: 127.667px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="muri_lo.fm_1759716836_3737098147844653820_7212802599.webp" alt="Natureza 1" style="width: 127.667px; height: 127.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147844653820_7212802599.webp"></div></div></div>
+      </div>
+    </details>
+
+  <details class="sec-level-1" id="sec-audiovisual"><summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Audiovisual — Documentário e Memória Urbana</span></span></summary><div class="sec-content"><p>Documentário em curta-metragem produzido em 2022 para o <em>FEC (Festival Estudantil de Curtas) — Cadê?</em>, investigando a história, o impacto social e o fechamento da antiga fábrica de brinquedos Mimo, em Itu (SP). O filme articula relatos de ex-trabalhadores e moradores com materiais de arquivo e encenações visuais gravadas nas próprias ruínas da fábrica.</p><p><strong>Minhas participações diretas:</strong> Edição de vídeo, sonorização e participação na direção visual e captação nas ruínas.</p><div class="video-box"><video controls="" playsinline="" preload="metadata" data-fn="Mimo a gente NUNCA esquece.mp4" data-loaded="1" src="./Mimo%20a%20gente%20NUNCA%20esquece.mp4"></video><div class="video-caption">Curta-metragem documental: Mimo a gente NUNCA esquece (FEC 2022 — Cadê?, 4m00s)</div></div></div></details>
+  </main>
+
+  <footer class="offline-footer" id="offline-footer">
+    <div class="offline-status-wrap">
+      <span class="offline-dot" id="offline-dot"></span>
+      <div style="flex:1; min-width:0;">
+        <div id="offline-status-text">Verificando armazenamento offline...</div>
+        <div class="offline-progress-track" id="offline-progress-track">
+          <div class="offline-progress-bar" id="offline-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="offline-actions">
+      <button type="button" class="btn" id="btn-cache-offline" style="display:none;">⬇ Salvar tudo offline</button>
+    </div>
+  </footer>
+
+  <input type="file" id="add-images-input" accept="image/*" multiple="" style="display:none;">
+
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <p id="confirm-modal-text">Deseja realmente excluir esta imagem?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger-confirm" id="confirm-ok">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="" role="dialog" aria-modal="true" aria-label="Visualização ampliada">
+    <div class="lb-topbar">
+      <div class="lb-info">
+        <span id="lb-counter">1 / 1</span>
+        <span id="lb-caption"></span>
+      </div>
+      <div class="lb-toolbar">
+        <button type="button" class="lb-btn" id="lb-zoom-in" aria-label="Aumentar zoom">+</button>
+        <button type="button" class="lb-btn" id="lb-zoom-out" aria-label="Diminuir zoom">−</button>
+        <button type="button" class="lb-btn" id="lb-zoom-reset" aria-label="Resetar zoom">100%</button>
+        <button type="button" class="lb-btn" id="lb-close" aria-label="Fechar">Fechar ✕</button>
+      </div>
+    </div>
+    <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Imagem anterior">‹</button>
+    <img id="lightbox-img" src="" alt="" data-rotation="0" style="transform: translate(0px, 0px) scale(1) rotate(0deg);" class="">
+    <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Próxima imagem">›</button>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var editMode = false;
+      var selectedSet = new Set();
+      var pendingDeleteTiles = [];
+      var pendingAddGrid = null;
+      var cachedBaseDir = null;
+
+      var modalEl = document.getElementById('confirm-modal');
+      var modalTextEl = document.getElementById('confirm-modal-text');
+      var btnConfirmOk = document.getElementById('confirm-ok');
+      var btnConfirmCancel = document.getElementById('confirm-cancel');
+      var fileInput = document.getElementById('add-images-input');
+      var btnEdit = document.getElementById('btn-toggle-edit');
+      var btnDelSelected = document.getElementById('btn-delete-selected');
+      var btnRotate = document.getElementById('btn-rotate-selected');
+      var btnMoveUp = document.getElementById('btn-move-up');
+      var btnMoveDown = document.getElementById('btn-move-down');
+      var titleEl = document.getElementById('doc-main-title');
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3800);
+      }
+
+      // Desbloqueio seguro do botão "Editar" (?edit=1 na URL ou segurar o título por 1.8s)
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('edit') === '1') {
+          document.body.classList.add('edit-unlocked');
+        }
+      } catch (e) {}
+
+      if (titleEl) {
+        var holdTimer = null;
+        function startHold() {
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(function() {
+            var unlocked = document.body.classList.toggle('edit-unlocked');
+            showToast(unlocked ? 'Botão Editar visível.' : 'Botão Editar ocultado.');
+          }, 1800);
+        }
+        function cancelHold() { clearTimeout(holdTimer); }
+        titleEl.addEventListener('pointerdown', startHold);
+        titleEl.addEventListener('pointerup', cancelHold);
+        titleEl.addEventListener('pointerleave', cancelHold);
+        titleEl.addEventListener('pointercancel', cancelHold);
+      }
+
+      var pendingGrids = new Set();
+      var layoutRaf = null;
+      function scheduleGridLayout(grid) {
+        if (!grid) return;
+        pendingGrids.add(grid);
+        if (!layoutRaf) {
+          layoutRaf = requestAnimationFrame(function() {
+            layoutRaf = null;
+            pendingGrids.forEach(function(g) { layoutJustifiedGrid(g); });
+            pendingGrids.clear();
+          });
+        }
+      }
+
+      var previewTimer = null;
+      function scheduleRefreshPreviews() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(refreshAllPreviews, 180);
+      }
+
+      var BASE_DIRS = ['./', './midia/', './midia_portfolio/', './images/', './fotos/'];
+      function candidatePaths(fn) {
+        if (!fn) return [];
+        var enc = encodeURIComponent(fn).replace(/%2F/g, '/');
+        if (cachedBaseDir) {
+          return [cachedBaseDir + enc].concat(
+            BASE_DIRS.filter(function(d) { return d !== cachedBaseDir; }).map(function(d) { return d + enc; })
+          );
+        }
+        return BASE_DIRS.map(function(d) { return d + enc; });
+      }
+
+      var imageAssets = new Map();
+
+      function canvasBlob(canvas) {
+        return new Promise(function(resolve) {
+          try {
+            canvas.toBlob(function(blob) { resolve(blob || null); }, 'image/webp', 0.82);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      function makeResizedBlob(source, maxSide) {
+        try {
+          var ratio = Math.min(1, maxSide / Math.max(source.width, source.height));
+          var w = Math.max(1, Math.round(source.width * ratio));
+          var h = Math.max(1, Math.round(source.height * ratio));
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d', { alpha: false });
+          if (!ctx) return Promise.resolve(null);
+          ctx.drawImage(source, 0, 0, w, h);
+          return canvasBlob(canvas).catch(function() { return null; });
+        } catch (e) {
+          return Promise.resolve(null);
+        }
+      }
+
+      function loadImageSource(url) {
+        return new Promise(function(resolve, reject) {
+          var probe = new Image();
+          probe.decoding = 'async';
+          probe.onload = function() { resolve(probe); };
+          probe.onerror = reject;
+          probe.src = url;
+        });
+      }
+
+      function getImageAsset(el) {
+        var fn = el.getAttribute('data-fn') || '';
+        var dataUrl = el.dataset.dataUrl || '';
+        var key = dataUrl ? 'data:' + dataUrl.slice(0, 100) + ':' + dataUrl.length : fn;
+        if (!key) return Promise.reject(new Error('Imagem sem origem'));
+        if (imageAssets.has(key)) return imageAssets.get(key);
+
+        var promise = (async function() {
+          var fullCandidates = dataUrl ? [dataUrl] : candidatePaths(fn);
+          var fullUrl = dataUrl || el.dataset.fullSrc || fullCandidates[0];
+          var source = null;
+          var sourceUrl = '';
+          var thumbUrl = '';
+          var thumbImage = null;
+
+          if (!dataUrl) {
+            var encodedName = encodeURIComponent(fn).replace(/%2F/g, '/');
+            var thumbCandidates = [];
+            if (el.dataset.thumbSrc) thumbCandidates.push(el.dataset.thumbSrc);
+            if (thumbCandidates.indexOf('./thumbs/' + encodedName + '.jpg') === -1) {
+              thumbCandidates.push('./thumbs/' + encodedName + '.jpg');
+            }
+            for (var ti = 0; ti < thumbCandidates.length; ti++) {
+              try {
+                thumbImage = await loadImageSource(thumbCandidates[ti]);
+                thumbUrl = thumbCandidates[ti];
+                break;
+              } catch (e) {}
+            }
+          }
+
+          if (!thumbImage) {
+            if (el.dataset.fullSrc && fullCandidates.indexOf(el.dataset.fullSrc) === -1) {
+              fullCandidates.unshift(el.dataset.fullSrc);
+            }
+            for (var i = 0; i < fullCandidates.length; i++) {
+              try {
+                source = await loadImageSource(fullCandidates[i]);
+                sourceUrl = fullCandidates[i];
+                if (!dataUrl) {
+                  BASE_DIRS.forEach(function(d) {
+                    if (sourceUrl.indexOf(d) === 0) cachedBaseDir = d;
+                  });
+                }
+                break;
+              } catch (e) {}
+            }
+            if (!source) throw new Error('Arquivo não encontrado: ' + fn);
+            fullUrl = sourceUrl;
+            var thumbBlob = await makeResizedBlob(source, 128);
+            thumbUrl = thumbBlob ? URL.createObjectURL(thumbBlob) : sourceUrl;
+          }
+
+          var dimensionsSource = source || thumbImage;
+          var ratio = dimensionsSource.naturalWidth / dimensionsSource.naturalHeight;
+          var originalWidth = dimensionsSource.naturalWidth;
+          var originalHeight = dimensionsSource.naturalHeight;
+          if (thumbImage) { thumbImage.onload = thumbImage.onerror = null; thumbImage.src = ''; }
+          if (source) { source.onload = source.onerror = null; source.src = ''; }
+
+          return {
+            ratio: ratio,
+            width: originalWidth,
+            height: originalHeight,
+            thumb: thumbUrl,
+            full: fullUrl,
+            mediumPromise: null,
+            getMedium: function() {
+              if (!this.mediumPromise) {
+                var self = this;
+                var encodedName = encodeURIComponent(fn).replace(/%2F/g, '/');
+                var preparedMedium = dataUrl ? '' : (el.dataset.mediumSrc || ('./medium/' + encodedName + '.jpg'));
+                this.mediumPromise = (preparedMedium
+                  ? loadImageSource(preparedMedium).then(function(img) {
+                      img.onload = img.onerror = null;
+                      return preparedMedium;
+                    }).catch(function() { return null; })
+                  : Promise.resolve(null)
+                ).then(function(preparedUrl) {
+                  if (preparedUrl) return preparedUrl;
+                  return loadImageSource(self.full).then(function(original) {
+                    return makeResizedBlob(original, Math.max(1, Math.round(Math.max(self.width, self.height) * (2 / 3))));
+                  }).then(function(blob) {
+                    return blob ? URL.createObjectURL(blob) : self.full;
+                  });
+                });
+              }
+              return this.mediumPromise;
+            }
+          };
+        })();
+
+        imageAssets.set(key, promise);
+        promise.catch(function() { imageAssets.delete(key); });
+        return promise;
+      }
+
+      function showMissingImage(el, fn) {
+        var tile = el.closest('.mosaic-tile');
+        if (tile && !tile.querySelector('.missing-label')) {
+          tile.classList.add('missing');
+          var lab = document.createElement('div');
+          lab.className = 'missing-label';
+          lab.textContent = 'Arquivo não encontrado: ' + fn;
+          tile.appendChild(lab);
+        }
+      }
+
+      function loadMediaElement(el, isVideo) {
+        if (el.dataset.loaded === '1' && (isVideo ? el.src : el.getAttribute('src'))) return;
+        if (isVideo) {
+          var videoFn = el.getAttribute('data-fn') || '';
+          if (!videoFn) return;
+          el.dataset.loaded = '1';
+          if (el.getAttribute('src')) return;
+          var videoPaths = candidatePaths(videoFn);
+          var videoIdx = 0;
+          function nextVideo() {
+            if (videoIdx < videoPaths.length) el.src = videoPaths[videoIdx++];
+          }
+          el.addEventListener('error', nextVideo);
+          nextVideo();
+          return;
+        }
+
+        el.dataset.loaded = '1';
+        getImageAsset(el).then(function(asset) {
+          el.dataset.ratio = asset.ratio.toFixed(4);
+          el.dataset.baseRatio = el.dataset.ratio;
+          if (el.dataset.rotation && (el.dataset.rotation === '90' || el.dataset.rotation === '270')) {
+            el.dataset.ratio = (1 / asset.ratio).toFixed(4);
+          }
+          el.dataset.thumbSrc = asset.thumb;
+          el.dataset.fullSrc = asset.full;
+          asset.getMedium().then(function(mediumUrl) {
+            el.dataset.mediumSrc = mediumUrl;
+            el.onload = function() {
+              el.onload = null;
+              if (!el.naturalWidth || !el.naturalHeight) return;
+              var realRatio = el.naturalWidth / el.naturalHeight;
+              var oldRatio = parseFloat(el.dataset.baseRatio) || 0;
+              if (Math.abs(realRatio - oldRatio) > 0.01) {
+                el.dataset.baseRatio = realRatio.toFixed(4);
+                if (el.dataset.rotation === '90' || el.dataset.rotation === '270') {
+                  el.dataset.ratio = (1 / realRatio).toFixed(4);
+                } else {
+                  el.dataset.ratio = realRatio.toFixed(4);
+                }
+                scheduleGridLayout(el.closest('.mosaic-grid'));
+              }
+            };
+            el.src = mediumUrl;
+            var tile = el.closest('.mosaic-tile');
+            if (tile) tile.classList.remove('missing');
+            scheduleGridLayout(tile ? tile.closest('.mosaic-grid') : null);
+          });
+          scheduleRefreshPreviews();
+        }).catch(function() {
+          el.dataset.loaded = '0';
+          showMissingImage(el, el.getAttribute('data-fn') || 'imagem');
+        });
+      }
+
+      var imgObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            var img = entry.target;
+            imgObserver.unobserve(img);
+            loadMediaElement(img, false);
+          }
+        });
+      }, { rootMargin: '300px 0px' }) : null;
+
+      function observeSectionImages(det) {
+        var imgs = det.querySelectorAll('.mosaic-tile img');
+        imgs.forEach(function(im) {
+          if (im.dataset.loaded === '1' && im.getAttribute('src')) return;
+          if (imgObserver) imgObserver.observe(im);
+          else loadMediaElement(im, false);
+        });
+        det.querySelectorAll('video[data-fn]').forEach(function(v) { loadMediaElement(v, true); });
+      }
+
+      /* PRESERVAÇÃO DE GRUPOS MANUAIS DE LINHA PARA RESPONSIVIDADE NO TABLET */
+      function initRowGroups(grid) {
+        var groupIdx = 0;
+        Array.from(grid.children).forEach(function(child) {
+          if (child.classList.contains('mosaic-row')) {
+            var tiles = Array.from(child.children).filter(function(t) { return t.classList.contains('mosaic-tile'); });
+            if (tiles.length) {
+              tiles.forEach(function(t) {
+                if (!t.dataset.rowGroup) t.dataset.rowGroup = String(groupIdx);
+              });
+              groupIdx++;
+            }
+          } else if (child.classList.contains('mosaic-tile')) {
+            if (!child.dataset.rowGroup) child.dataset.rowGroup = String(groupIdx++);
+          } else if (child.classList.contains('mosaic-break')) {
+            var prev = child.previousElementSibling;
+            if (prev && prev.classList.contains('mosaic-row')) {
+              var lastTile = prev.querySelector('.mosaic-tile:last-of-type');
+              if (lastTile) lastTile.dataset.breakAfter = '1';
+            }
+          }
+        });
+      }
+
+      function captureCurrentRowGroups(grid) {
+        var groupIdx = 0;
+        Array.from(grid.children).forEach(function(child) {
+          if (child.classList.contains('mosaic-row')) {
+            var tiles = Array.from(child.children).filter(function(t) { return t.classList.contains('mosaic-tile'); });
+            if (tiles.length) {
+              tiles.forEach(function(t) { t.dataset.rowGroup = String(groupIdx); });
+              groupIdx++;
+            }
+          }
+        });
+      }
+
+      function openConfirm(msg, tiles) {
+        pendingDeleteTiles = tiles;
+        modalTextEl.textContent = msg;
+        modalEl.classList.add('open');
+        modalEl.setAttribute('aria-hidden', 'false');
+      }
+      function closeConfirm() {
+        modalEl.classList.remove('open');
+        modalEl.setAttribute('aria-hidden', 'true');
+        pendingDeleteTiles = [];
+      }
+      btnConfirmCancel.addEventListener('click', closeConfirm);
+      modalEl.addEventListener('click', function(e) { if (e.target === modalEl) closeConfirm(); });
+      btnConfirmOk.addEventListener('click', function() {
+        markDirty();
+        pendingDeleteTiles.forEach(function(tile) {
+          selectedSet.delete(tile);
+          var g = tile.closest('.mosaic-grid');
+          tile.remove();
+          if (g) {
+            captureCurrentRowGroups(g);
+            layoutJustifiedGrid(g);
+          }
+        });
+        updateSelectedToolbar();
+        refreshAllPreviews();
+        closeConfirm();
+      });
+
+      function updateSelectedToolbar() {
+        if (editMode && selectedSet.size > 0) {
+          btnDelSelected.style.display = 'inline-flex';
+          btnDelSelected.textContent = 'Excluir (' + selectedSet.size + ')';
+          btnRotate.style.display = 'inline-flex';
+          btnMoveUp.style.display = 'inline-flex';
+          btnMoveDown.style.display = 'inline-flex';
+        } else {
+          btnDelSelected.style.display = 'none';
+          btnRotate.style.display = 'none';
+          btnMoveUp.style.display = 'none';
+          btnMoveDown.style.display = 'none';
+        }
+      }
+
+      btnRotate.addEventListener('click', function() {
+        if (!selectedSet.size) return;
+        var gridsToUpdate = new Set();
+        selectedSet.forEach(function(tile) {
+          var img = tile.querySelector('img');
+          if (!img) return;
+          var rot = parseInt(img.dataset.rotation || '0', 10);
+          var newRot = (rot + 90) % 360;
+          img.dataset.rotation = newRot;
+          var baseRatio = parseFloat(img.dataset.baseRatio || img.dataset.ratio);
+          if (!img.dataset.baseRatio) img.dataset.baseRatio = img.dataset.ratio;
+          if (newRot === 90 || newRot === 270) {
+            img.dataset.ratio = (1 / baseRatio).toFixed(4);
+          } else {
+            img.dataset.ratio = baseRatio;
+          }
+          var g = tile.closest('.mosaic-grid');
+          if (g) gridsToUpdate.add(g);
+        });
+        gridsToUpdate.forEach(layoutJustifiedGrid);
+        markDirty();
+        refreshAllPreviews();
+      });
+
+      btnMoveDown.addEventListener('click', function() {
+        if (!selectedSet.size) return;
+        var gridsToUpdate = new Set();
+        var tilesByRow = new Map();
+
+        selectedSet.forEach(function(tile) {
+          var row = tile.closest('.mosaic-row');
+          if (!row) return;
+          if (!tilesByRow.has(row)) tilesByRow.set(row, []);
+          tilesByRow.get(row).push(tile);
+        });
+
+        tilesByRow.forEach(function(tiles, row) {
+          var grid = row.closest('.mosaic-grid');
+          if (!grid) return;
+          if (row.querySelectorAll('.mosaic-tile').length === tiles.length && !row.nextElementSibling) return;
+
+          var newRow = document.createElement('div');
+          newRow.className = 'mosaic-row';
+          var br = document.createElement('div');
+          br.className = 'mosaic-break';
+
+          row.parentNode.insertBefore(br, row.nextSibling);
+          row.parentNode.insertBefore(newRow, br.nextSibling);
+          tiles.forEach(function(t) { newRow.appendChild(t); });
+          captureCurrentRowGroups(grid);
+          gridsToUpdate.add(grid);
+        });
+
+        gridsToUpdate.forEach(layoutJustifiedGrid);
+        markDirty();
+        refreshAllPreviews();
+      });
+
+      btnMoveUp.addEventListener('click', function() {
+        if (!selectedSet.size) return;
+        var gridsToUpdate = new Set();
+        var tilesByRow = new Map();
+
+        selectedSet.forEach(function(tile) {
+          var row = tile.closest('.mosaic-row');
+          if (!row) return;
+          if (!tilesByRow.has(row)) tilesByRow.set(row, []);
+          tilesByRow.get(row).push(tile);
+        });
+
+        tilesByRow.forEach(function(tiles, row) {
+          var grid = row.closest('.mosaic-grid');
+          if (!grid) return;
+          var prevRow = row.previousElementSibling;
+          while (prevRow && !prevRow.classList.contains('mosaic-row')) {
+            prevRow = prevRow.previousElementSibling;
+          }
+          if (prevRow) {
+            var curr = row.previousElementSibling;
+            if (curr && curr.classList.contains('mosaic-break')) curr.remove();
+            tiles.forEach(function(t) { prevRow.appendChild(t); });
+            if (row.querySelectorAll('.mosaic-tile').length === 0) row.remove();
+          }
+          captureCurrentRowGroups(grid);
+          gridsToUpdate.add(grid);
+        });
+
+        gridsToUpdate.forEach(layoutJustifiedGrid);
+        markDirty();
+        refreshAllPreviews();
+      });
+
+      btnDelSelected.addEventListener('click', function() {
+        if (!selectedSet.size) return;
+        openConfirm('Excluir ' + selectedSet.size + ' imagem(ns) selecionada(s)?', Array.from(selectedSet));
+      });
+
+      function bindTile(tile) {
+        tile.classList.add('mosaic-tile');
+        tile.setAttribute('draggable', 'true');
+        tile.querySelectorAll('.edit-sel-btn, .edit-del-btn, .missing-label').forEach(function(el) { el.remove(); });
+        tile.classList.remove('missing', 'selected', 'dragging', 'drag-over');
+
+        var img = tile.querySelector('img');
+
+        var selBtn = document.createElement('button');
+        selBtn.type = 'button';
+        selBtn.className = 'edit-sel-btn';
+        selBtn.textContent = 'OK';
+        selBtn.addEventListener('click', function(e) {
+          e.stopPropagation(); e.preventDefault();
+          if (selectedSet.has(tile)) { selectedSet.delete(tile); tile.classList.remove('selected'); }
+          else { selectedSet.add(tile); tile.classList.add('selected'); }
+          updateSelectedToolbar();
+        });
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'edit-del-btn';
+        delBtn.textContent = 'X';
+        delBtn.addEventListener('click', function(e) {
+          e.stopPropagation(); e.preventDefault();
+          openConfirm('Deseja realmente excluir esta imagem?', [tile]);
+        });
+
+        tile.appendChild(selBtn);
+        tile.appendChild(delBtn);
+
+        tile.addEventListener('click', function(e) {
+          if (editMode || tile.classList.contains('missing')) return;
+          e.stopPropagation();
+          openLightboxForTile(tile);
+        });
+
+        tile.addEventListener('dragstart', function(e) {
+          if (!editMode) { e.preventDefault(); return; }
+          if (!selectedSet.has(tile)) {
+            selectedSet.clear();
+            selectedSet.add(tile);
+            document.querySelectorAll('.mosaic-tile.selected').forEach(function(el) { el.classList.remove('selected'); });
+            tile.classList.add('selected');
+            updateSelectedToolbar();
+          }
+          window.__dragTiles = Array.from(selectedSet);
+          window.__dragGrid = tile.closest('.mosaic-grid');
+          window.__dragTiles.forEach(function(t) { t.classList.add('dragging'); });
+          if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'move'); }
+        });
+
+        tile.addEventListener('dragover', function(e) {
+          if (!editMode || !window.__dragTiles) return;
+          e.preventDefault();
+          tile.classList.add('drag-over');
+        });
+
+        tile.addEventListener('dragleave', function() {
+          tile.classList.remove('drag-over');
+        });
+
+        tile.addEventListener('drop', function(e) {
+          if (!editMode || !window.__dragTiles || !window.__dragTiles.length) return;
+          e.preventDefault(); e.stopPropagation();
+          tile.classList.remove('drag-over');
+          var targetGrid = tile.closest('.mosaic-grid');
+          var srcGrid = window.__dragGrid;
+          var targetRow = tile.closest('.mosaic-row');
+          if (!targetRow || window.__dragTiles.indexOf(tile) !== -1) return;
+
+          window.__dragTiles.forEach(function(dt) {
+            targetRow.insertBefore(dt, tile);
+          });
+          captureCurrentRowGroups(targetGrid);
+          layoutJustifiedGrid(targetGrid);
+          if (srcGrid && srcGrid !== targetGrid) {
+            captureCurrentRowGroups(srcGrid);
+            layoutJustifiedGrid(srcGrid);
+          }
+          refreshAllPreviews();
+        });
+
+        tile.addEventListener('dragend', function() {
+          document.querySelectorAll('.mosaic-tile.dragging, .mosaic-tile.drag-over').forEach(function(t) {
+            t.classList.remove('dragging', 'drag-over');
+          });
+          window.__dragTiles = null;
+          markDirty();
+          refreshAllPreviews();
+        });
+      }
+
+      function ensureAddRow(grid) {
+        var addRow = grid.querySelector('.add-tile-row');
+        if (!addRow) {
+          addRow = document.createElement('div');
+          addRow.className = 'add-tile-row';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'add-tile-btn';
+          b.textContent = '+';
+          b.addEventListener('click', function(e) {
+            e.stopPropagation();
+            pendingAddGrid = grid;
+            fileInput.value = '';
+            fileInput.click();
+          });
+          addRow.appendChild(b);
+          grid.appendChild(addRow);
+        }
+        return addRow;
+      }
+
+      fileInput.addEventListener('change', function() {
+        markDirty();
+        if (!pendingAddGrid || !fileInput.files || !fileInput.files.length) return;
+        var g = pendingAddGrid;
+        Array.from(fileInput.files).forEach(function(f) {
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var tile = document.createElement('div');
+            tile.className = 'mosaic-tile';
+            var im = document.createElement('img');
+            im.dataset.dataUrl = ev.target.result;
+            im.alt = f.name;
+            tile.appendChild(im);
+            bindTile(tile);
+            loadMediaElement(im, false);
+            var lastRow = g.querySelector('.mosaic-row:last-of-type');
+            if (!lastRow) {
+              lastRow = document.createElement('div');
+              lastRow.className = 'mosaic-row';
+              g.insertBefore(lastRow, g.querySelector('.add-tile-row'));
+            }
+            lastRow.appendChild(tile);
+            captureCurrentRowGroups(g);
+            layoutJustifiedGrid(g);
+            refreshAllPreviews();
+          };
+          reader.readAsDataURL(f);
+        });
+      });
+
+      /* MOSAICO JUSTIFICADO COM QUEBRA AUTOMÁTICA INTELIGENTE NO MODO RETRATO DO TABLET */
+      function getTileRatio(t) {
+        var im = t.querySelector('img');
+        var r = parseFloat(im && im.dataset.ratio ? im.dataset.ratio : '1.3333');
+        return (!Number.isFinite(r) || r <= 0) ? 1.3333 : r;
+      }
+
+      function splitDenseRowForTablet(tiles, w, gap, minRowH) {
+        if (tiles.length <= 2) return [tiles];
+        var totalRatio = tiles.reduce(function(acc, t) { return acc + getTileRatio(t); }, 0);
+        var curH = (w - gap * (tiles.length - 1)) / totalRatio;
+        if (curH >= minRowH && tiles.length <= 4) return [tiles];
+
+        // Calcula quantas sub-linhas equilibradas são necessárias para manter boa altura
+        var targetSubRows = Math.max(2, Math.ceil((totalRatio * minRowH) / Math.max(200, w)));
+        targetSubRows = Math.min(targetSubRows, Math.ceil(tiles.length / 2));
+        var perRow = Math.ceil(tiles.length / targetSubRows);
+        var chunks = [];
+        for (var i = 0; i < tiles.length; i += perRow) {
+          chunks.push(tiles.slice(i, i + perRow));
+        }
+        // Evita sobrar 1 item solto se o grupo anterior tiver >= 3
+        if (chunks.length >= 2 && chunks[chunks.length - 1].length === 1 && chunks[chunks.length - 2].length >= 3) {
+          chunks[chunks.length - 1].unshift(chunks[chunks.length - 2].pop());
+        }
+        return chunks;
+      }
+
+      function layoutJustifiedGrid(grid) {
+        if (!grid) return;
+        var addRow = ensureAddRow(grid);
+        var w = grid.clientWidth;
+        if (!w || w < 60) return;
+        var gap = 6;
+
+        // Reagrupa respeitando os grupos manuais originais (data-row-group)
+        var allTiles = Array.from(grid.querySelectorAll('.mosaic-tile'));
+        if (!allTiles.length) return;
+
+        var groupedMap = [];
+        var groupIndexByKey = new Map();
+        allTiles.forEach(function(t, idx) {
+          var key = t.dataset.rowGroup || ('auto_' + idx);
+          if (!groupIndexByKey.has(key)) {
+            groupIndexByKey.set(key, groupedMap.length);
+            groupedMap.push([]);
+          }
+          groupedMap[groupIndexByKey.get(key)].push(t);
+        });
+
+        // Limpa rows antigas
+        Array.from(grid.children).forEach(function(ch) {
+          if (ch.classList.contains('mosaic-row') || ch.classList.contains('mosaic-break')) ch.remove();
+        });
+
+        var visualRows = [];
+        var isCompact = !editMode && w < 720;
+        var minRowH = w < 480 ? 125 : 140;
+
+        groupedMap.forEach(function(groupTiles) {
+          var subRows = isCompact ? splitDenseRowForTablet(groupTiles, w, gap, minRowH) : [groupTiles];
+          subRows.forEach(function(sr, sIdx) {
+            var lastInGroup = (sIdx === subRows.length - 1);
+            var hasBreak = lastInGroup && sr.some(function(t) { return t.dataset.breakAfter === '1'; });
+            visualRows.push({ tiles: sr, breakAfter: hasBreak });
+          });
+        });
+
+        var maxSingleH = Math.max(320, Math.round(window.innerHeight * 0.72));
+
+        visualRows.forEach(function(vRow) {
+          var tiles = vRow.tiles;
+          var rowEl = document.createElement('div');
+          rowEl.className = 'mosaic-row';
+          rowEl.addEventListener('dragover', function(e) { if (editMode) e.preventDefault(); });
+          rowEl.addEventListener('drop', function(e) {
+            if (!editMode || !window.__dragTiles || !window.__dragTiles.length) return;
+            e.preventDefault(); e.stopPropagation();
+            var dragged = window.__dragTiles;
+            var srcGrid = window.__dragGrid;
+            dragged.forEach(function(dt) { rowEl.appendChild(dt); });
+            captureCurrentRowGroups(grid);
+            layoutJustifiedGrid(grid);
+            if (srcGrid && srcGrid !== grid) {
+              captureCurrentRowGroups(srcGrid);
+              layoutJustifiedGrid(srcGrid);
+            }
+            refreshAllPreviews();
+            markDirty();
+          });
+
+          var rItems = tiles.map(function(t) { return { t: t, r: getTileRatio(t) }; });
+          var rSum = rItems.reduce(function(a, b) { return a + b.r; }, 0);
+          var totalGap = gap * Math.max(0, rItems.length - 1);
+          var rowH = (w - totalGap) / rSum;
+
+          // Evita que uma única foto vertical gigante ultrapasse a altura da tela do tablet
+          if (rItems.length === 1 && rowH > maxSingleH) {
+            rowH = maxSingleH;
+          }
+
+          rItems.forEach(function(item) {
+            var tileW = Math.min(w, rowH * item.r);
+            item.t.style.height = rowH.toFixed(2) + 'px';
+            item.t.style.width = tileW.toFixed(2) + 'px';
+            item.t.style.flex = '0 0 ' + tileW.toFixed(2) + 'px';
+            var img = item.t.querySelector('img');
+            if (img) {
+              var rot = parseInt(img.dataset.rotation || '0', 10);
+              var iw = tileW, ih = rowH;
+              if (rot === 90 || rot === 270) { iw = rowH; ih = tileW; }
+              img.style.width = iw.toFixed(2) + 'px';
+              img.style.height = ih.toFixed(2) + 'px';
+              img.style.transform = 'translate(-50%, -50%) rotate(' + rot + 'deg)';
+            }
+            rowEl.appendChild(item.t);
+          });
+          grid.insertBefore(rowEl, addRow);
+          if (vRow.breakAfter) {
+            var brEl = document.createElement('div');
+            brEl.className = 'mosaic-break';
+            grid.insertBefore(brEl, addRow);
+          }
+        });
+      }
+
+      function updateSummaryPreview(det) {
+        var sum = det.querySelector(':scope > summary');
+        if (!sum) return;
+        var labelEl = sum.querySelector('.sum-label');
+        if (!labelEl) {
+          var rawText = sum.textContent.trim();
+          sum.innerHTML = '<span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">' + rawText + '</span></span>';
+        }
+
+        var prev = sum.querySelector('.sum-preview');
+        if (!prev) {
+          prev = document.createElement('span');
+          prev.className = 'sum-preview';
+          sum.appendChild(prev);
+        }
+
+        var imgs = Array.from(det.querySelectorAll('.mosaic-tile img'));
+        var sumW = sum.clientWidth || Math.min(window.innerWidth - 32, 900);
+        var maxThumbs = sumW < 480 ? 2 : (sumW < 760 ? 3 : 4);
+        var count = Math.min(imgs.length, maxThumbs);
+
+        prev.innerHTML = '';
+        for (var i = 0; i < count; i++) {
+          (function(im) {
+            var p = document.createElement('img');
+            p.alt = '';
+            p.decoding = 'async';
+            p.loading = 'lazy';
+            p.width = 40;
+            p.height = 40;
+            prev.appendChild(p);
+            if (im.dataset.thumbSrc) {
+              p.src = im.dataset.thumbSrc;
+              p.onerror = function() {
+                getImageAsset(im).then(function(asset) {
+                  if (p.isConnected) p.src = asset.thumb;
+                }).catch(function() { if (p.isConnected) p.remove(); });
+              };
+            } else {
+              getImageAsset(im).then(function(asset) {
+                if (p.isConnected) p.src = asset.thumb;
+              }).catch(function() {
+                if (p.isConnected) p.remove();
+              });
+            }
+          })(imgs[i]);
+        }
+        var badge = document.createElement('span');
+        badge.className = 'sum-count';
+        var hasVid = det.querySelector('video') !== null;
+        if (imgs.length === 0 && hasVid) {
+          badge.textContent = 'vídeo';
+        } else {
+          badge.textContent = imgs.length + (imgs.length === 1 ? ' item' : ' itens') + (hasVid ? ' + vídeo' : '');
+        }
+        prev.appendChild(badge);
+      }
+
+      function refreshAllPreviews() {
+        document.querySelectorAll('details').forEach(updateSummaryPreview);
+      }
+
+      function serializeClean() {
+        var clone = document.getElementById('portfolio-root').cloneNode(true);
+        clone.querySelectorAll('.edit-sel-btn, .edit-del-btn, .add-tile-row, .missing-label').forEach(function(el) { el.remove(); });
+        clone.querySelectorAll('.selected, .dragging, .missing, .drag-over').forEach(function(el) { el.classList.remove('selected', 'dragging', 'missing', 'drag-over'); });
+        clone.querySelectorAll('[draggable]').forEach(function(el) { el.removeAttribute('draggable'); });
+        clone.querySelectorAll('.sum-preview').forEach(function(el) { el.remove(); });
+        clone.querySelectorAll('[contenteditable]').forEach(function(el) { el.removeAttribute('contenteditable'); });
+        clone.querySelectorAll('img').forEach(function(im) {
+          im.removeAttribute('src');
+          delete im.dataset.loaded;
+          if (im.dataset.thumbSrc && im.dataset.thumbSrc.indexOf('blob:') === 0) delete im.dataset.thumbSrc;
+          if (im.dataset.mediumSrc && im.dataset.mediumSrc.indexOf('blob:') === 0) delete im.dataset.mediumSrc;
+        });
+        return clone.innerHTML;
+      }
+
+      // Modo de Edição
+      var hasUnsavedChanges = false;
+      var btnSaveHeader = document.getElementById('btn-save-header');
+      function markDirty() { hasUnsavedChanges = true; }
+      function markClean() { hasUnsavedChanges = false; }
+
+      function syncEditUI() {
+        document.body.classList.toggle('edit-mode', editMode);
+        btnEdit.classList.toggle('active-edit', editMode);
+        btnEdit.textContent = editMode ? 'Concluir' : 'Editar';
+        if (btnSaveHeader) btnSaveHeader.style.display = editMode ? 'inline-flex' : 'none';
+        if (editMode) {
+          document.querySelectorAll('.sum-label').forEach(function(el) { el.setAttribute('contenteditable', 'true'); });
+          document.querySelectorAll('.sec-content p, .sec-content li').forEach(function(el) { el.setAttribute('contenteditable', 'true'); });
+        } else {
+          document.querySelectorAll('[contenteditable]').forEach(function(el) { el.removeAttribute('contenteditable'); });
+          selectedSet.clear();
+          document.querySelectorAll('.mosaic-tile.selected').forEach(function(el) { el.classList.remove('selected'); });
+        }
+        updateSelectedToolbar();
+        document.querySelectorAll('details[open] .mosaic-grid').forEach(layoutJustifiedGrid);
+      }
+
+      function exportPortfolioHtml() {
+        var docClone = document.documentElement.cloneNode(true);
+        docClone.querySelector('.portfolio-root').innerHTML = serializeClean();
+        docClone.querySelector('body').classList.remove('edit-mode', 'edit-unlocked');
+        var be = docClone.querySelector('#btn-toggle-edit');
+        if (be) { be.classList.remove('active-edit'); be.textContent = 'Editar'; }
+        var bsh = docClone.querySelector('#btn-save-header');
+        if (bsh) bsh.style.display = 'none';
+        var bd = docClone.querySelector('#btn-delete-selected');
+        if (bd) bd.style.display = 'none';
+        var lbx = docClone.querySelector('#lightbox');
+        if (lbx) lbx.classList.remove('active');
+        var mdl = docClone.querySelector('#confirm-modal');
+        if (mdl) { mdl.classList.remove('open'); mdl.setAttribute('aria-hidden', 'true'); }
+        var out = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        var blob = new Blob([out], { type: 'text/html;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 3000);
+        markClean();
+        showToast('HTML salvo como index.html.');
+      }
+
+      if (btnSaveHeader) btnSaveHeader.addEventListener('click', exportPortfolioHtml);
+
+      btnEdit.addEventListener('click', function() {
+        if (editMode && hasUnsavedChanges) {
+          if (window.confirm('Você fez alterações e ainda não salvou o HTML. Deseja baixar o HTML agora antes de sair do modo de edição?')) {
+            exportPortfolioHtml();
+          }
+        }
+        editMode = !editMode;
+        syncEditUI();
+      });
+
+      window.addEventListener('beforeunload', function(e) {
+        if (!hasUnsavedChanges) return;
+        e.preventDefault();
+        e.returnValue = 'Você tem alterações não salvas.';
+        return e.returnValue;
+      });
+
+      document.querySelectorAll('.sum-label').forEach(function(label) {
+        label.addEventListener('click', function(e) {
+          if (editMode) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.focus();
+          }
+        });
+      });
+
+      var textSaveTimer = null;
+      document.addEventListener('input', function(e) {
+        if (editMode && e.target.isContentEditable) {
+          clearTimeout(textSaveTimer);
+          markDirty();
+          textSaveTimer = setTimeout(function() {
+            var det = e.target.closest('details');
+            if (det) updateSummaryPreview(det);
+          }, 900);
+        }
+      });
+
+      // Inicialização dos mosaicos, grupos e prévias
+      document.querySelectorAll('.mosaic-grid').forEach(function(g) {
+        initRowGroups(g);
+        ensureAddRow(g);
+      });
+      document.querySelectorAll('.mosaic-tile').forEach(bindTile);
+      document.querySelectorAll('details[open]').forEach(function(d) {
+        observeSectionImages(d);
+      });
+      document.querySelectorAll('details[open] .mosaic-grid').forEach(layoutJustifiedGrid);
+      refreshAllPreviews();
+
+      function relayoutAllOpen() {
+        document.querySelectorAll('details[open] .mosaic-grid').forEach(layoutJustifiedGrid);
+        scheduleRefreshPreviews();
+      }
+      window.addEventListener('resize', relayoutAllOpen);
+      window.addEventListener('orientationchange', function() {
+        setTimeout(relayoutAllOpen, 180);
+      });
+
+      document.getElementById('btn-open-all').addEventListener('click', function() {
+        document.querySelectorAll('details').forEach(function(d) {
+          d.open = true;
+          d.setAttribute('open', '');
+          observeSectionImages(d);
+        });
+        requestAnimationFrame(function() {
+          document.querySelectorAll('.mosaic-grid').forEach(layoutJustifiedGrid);
+        });
+      });
+      document.getElementById('btn-close-all').addEventListener('click', function() {
+        document.querySelectorAll('details').forEach(function(d) {
+          d.open = false;
+          d.removeAttribute('open');
+        });
+      });
+
+      document.querySelectorAll('details').forEach(function(d) {
+        d.addEventListener('toggle', function() {
+          if (d.open) {
+            observeSectionImages(d);
+            d.querySelectorAll('.mosaic-grid').forEach(layoutJustifiedGrid);
+            requestAnimationFrame(function() {
+              d.querySelectorAll('.mosaic-grid').forEach(layoutJustifiedGrid);
+            });
+          }
+          updateSummaryPreview(d);
+        });
+      });
+
+      /* =========================================================================
+         LIGHTBOX AVANÇADO: PINÇA (2 DEDOS), DUPLO TOQUE, SWIPE E SETAS LATERAIS
+         ========================================================================= */
+      var lb = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbCounter = document.getElementById('lb-counter');
+      var lbCaption = document.getElementById('lb-caption');
+      var btnPrev = document.getElementById('lb-prev');
+      var btnNext = document.getElementById('lb-next');
+
+      var lbGallery = [];
+      var lbIndex = 0;
+      var scale = 1, posX = 0, posY = 0;
+
+      // Estado multi-touch (Pointer Events)
+      var pointers = new Map();
+      var gestureMode = 'none'; // 'none' | 'pan' | 'swipe' | 'pinch'
+      var startX = 0, startY = 0, startPosX = 0, startPosY = 0;
+      var swipeStartTime = 0, swipeDeltaX = 0;
+      var pinchStartDist = 0, pinchStartScale = 1, pinchStartMidX = 0, pinchStartMidY = 0, pinchStartPosX = 0, pinchStartPosY = 0;
+      var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+      var suppressBackdropClose = false;
+
+      function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+      function clampPan() {
+        if (scale <= 1) { posX = 0; posY = 0; return; }
+        var maxX = Math.max(window.innerWidth * 0.65, (window.innerWidth * (scale - 1)) * 0.75);
+        var maxY = Math.max(window.innerHeight * 0.65, (window.innerHeight * (scale - 1)) * 0.75);
+        posX = clamp(posX, -maxX, maxX);
+        posY = clamp(posY, -maxY, maxY);
+      }
+
+      function applyView() {
+        var rot = parseInt(lbImg.dataset.rotation || '0', 10);
+        // Corrige dimensões máximas para imagens rotacionadas em 90°/270°
+        if (rot === 90 || rot === 270) {
+          lbImg.style.maxWidth = '82vh';
+          lbImg.style.maxHeight = '90vw';
+        } else {
+          lbImg.style.maxWidth = '92vw';
+          lbImg.style.maxHeight = '82vh';
+        }
+        lbImg.style.transform = 'translate(' + posX.toFixed(1) + 'px, ' + posY.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ') rotate(' + rot + 'deg)';
+      }
+
+      function resetView(animate) {
+        if (!animate) lbImg.classList.add('dragging');
+        else lbImg.classList.remove('dragging');
+        scale = 1; posX = 0; posY = 0;
+        applyView();
+        if (!animate) {
+          requestAnimationFrame(function() { lbImg.classList.remove('dragging'); });
+        }
+      }
+
+      function resolveTileSources(tile) {
+        var img = tile.querySelector('img');
+        if (!img) return null;
+        var fn = img.getAttribute('data-fn') || '';
+        var enc = fn ? ('./' + encodeURIComponent(fn).replace(/%2F/g, '/')) : '';
+        var fullSrc = img.dataset.dataUrl || img.dataset.fullSrc || enc || img.getAttribute('src') || '';
+        var previewSrc = img.getAttribute('src') || img.dataset.mediumSrc || img.dataset.thumbSrc || '';
+        var rot = parseInt(img.dataset.rotation || '0', 10);
+        var nearestDetails = tile.closest('details');
+        var secLabel = '';
+        if (nearestDetails) {
+          var sl = nearestDetails.querySelector(':scope > summary .sum-label');
+          if (sl) secLabel = sl.textContent.trim();
+        }
+        return {
+          fullSrc: fullSrc,
+          previewSrc: previewSrc,
+          rot: rot,
+          alt: img.getAttribute('alt') || '',
+          caption: secLabel
+        };
+      }
+
+      function preloadNeighbor(idx) {
+        if (!lbGallery.length) return;
+        var safeIdx = (idx + lbGallery.length) % lbGallery.length;
+        var info = resolveTileSources(lbGallery[safeIdx]);
+        if (info && info.fullSrc) {
+          var pre = new Image();
+          pre.src = info.fullSrc;
+        }
+      }
+
+      function showLightboxAt(index) {
+        if (!lbGallery.length) return;
+        lbIndex = (index + lbGallery.length) % lbGallery.length;
+        var tile = lbGallery[lbIndex];
+        var info = resolveTileSources(tile);
+        if (!info || !info.fullSrc) return;
+
+        resetView(false);
+        lbImg.dataset.rotation = String(info.rot || 0);
+        lbImg.alt = info.alt;
+        applyView();
+
+        lbCounter.textContent = (lbIndex + 1) + ' / ' + lbGallery.length;
+        lbCaption.textContent = info.caption || '';
+
+        var multi = lbGallery.length > 1;
+        btnPrev.classList.toggle('hidden', !multi);
+        btnNext.classList.toggle('hidden', !multi);
+
+        lb.classList.add('active');
+        lbImg.dataset.targetSrc = info.fullSrc;
+
+        if (info.previewSrc && info.previewSrc !== info.fullSrc) {
+          lbImg.src = info.previewSrc;
+          var hi = new Image();
+          hi.onload = function() {
+            if (lb.classList.contains('active') && lbImg.dataset.targetSrc === info.fullSrc) {
+              lbImg.src = info.fullSrc;
+            }
+          };
+          hi.src = info.fullSrc;
+        } else {
+          lbImg.src = info.fullSrc;
+        }
+
+        if (multi) {
+          preloadNeighbor(lbIndex + 1);
+          preloadNeighbor(lbIndex - 1);
+        }
+      }
+
+      function openLightboxForTile(tile) {
+        var scope = tile.closest('.sec-level-1') || document.getElementById('portfolio-root');
+        lbGallery = Array.from(scope.querySelectorAll('.mosaic-tile:not(.missing)'));
+        var idx = lbGallery.indexOf(tile);
+        if (idx < 0) { lbGallery = [tile]; idx = 0; }
+        showLightboxAt(idx);
+      }
+
+      function closeLb() {
+        lb.classList.remove('active');
+        lbImg.src = '';
+        pointers.clear();
+        gestureMode = 'none';
+        resetView(false);
+      }
+
+      function stepGallery(delta) {
+        if (lbGallery.length <= 1) return;
+        showLightboxAt(lbIndex + delta);
+      }
+
+      btnPrev.addEventListener('click', function(e) { e.stopPropagation(); stepGallery(-1); });
+      btnNext.addEventListener('click', function(e) { e.stopPropagation(); stepGallery(1); });
+
+      document.getElementById('lb-zoom-in').addEventListener('click', function(e) {
+        e.stopPropagation();
+        scale = Math.min(5, +(scale + 0.5).toFixed(2));
+        clampPan();
+        applyView();
+      });
+      document.getElementById('lb-zoom-out').addEventListener('click', function(e) {
+        e.stopPropagation();
+        scale = Math.max(1, +(scale - 0.5).toFixed(2));
+        clampPan();
+        applyView();
+      });
+      document.getElementById('lb-zoom-reset').addEventListener('click', function(e) {
+        e.stopPropagation();
+        resetView(true);
+      });
+      document.getElementById('lb-close').addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeLb();
+      });
+
+      lb.addEventListener('click', function(e) {
+        if (suppressBackdropClose) { suppressBackdropClose = false; return; }
+        if (e.target === lb) closeLb();
+      });
+
+      lb.addEventListener('wheel', function(e) {
+        if (!lb.classList.contains('active')) return;
+        e.preventDefault();
+        scale = clamp(+(scale + (e.deltaY < 0 ? 0.3 : -0.3)).toFixed(2), 1, 5);
+        clampPan();
+        applyView();
+      }, { passive: false });
+
+      function getPinchMetrics() {
+        var pts = Array.from(pointers.values());
+        var dx = pts[1].x - pts[0].x;
+        var dy = pts[1].y - pts[0].y;
+        return {
+          dist: Math.hypot(dx, dy) || 1,
+          midX: (pts[0].x + pts[1].x) / 2,
+          midY: (pts[0].y + pts[1].y) / 2
+        };
+      }
+
+      lb.addEventListener('pointerdown', function(e) {
+        if (!lb.classList.contains('active')) return;
+        if (e.target.closest('.lb-btn, .lb-nav, .lb-topbar')) return;
+
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { lb.setPointerCapture(e.pointerId); } catch (err) {}
+
+        if (pointers.size === 2) {
+          gestureMode = 'pinch';
+          suppressBackdropClose = true;
+          lbImg.classList.add('dragging');
+          var m = getPinchMetrics();
+          pinchStartDist = m.dist;
+          pinchStartScale = scale;
+          pinchStartMidX = m.midX;
+          pinchStartMidY = m.midY;
+          pinchStartPosX = posX;
+          pinchStartPosY = posY;
+        } else if (pointers.size === 1) {
+          startX = e.clientX;
+          startY = e.clientY;
+          startPosX = posX;
+          startPosY = posY;
+          swipeStartTime = Date.now();
+          swipeDeltaX = 0;
+          gestureMode = scale > 1.02 ? 'pan' : 'swipe';
+          if (gestureMode === 'pan') lbImg.classList.add('dragging');
+        }
+      });
+
+      lb.addEventListener('pointermove', function(e) {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (gestureMode === 'pinch' && pointers.size >= 2) {
+          var m = getPinchMetrics();
+          var ratio = m.dist / pinchStartDist;
+          var nextScale = clamp(pinchStartScale * ratio, 1, 5);
+          var cx = window.innerWidth / 2;
+          var cy = window.innerHeight / 2;
+          var scaleRatio = nextScale / pinchStartScale;
+
+          posX = (m.midX - cx) - (pinchStartMidX - cx - pinchStartPosX) * scaleRatio;
+          posY = (m.midY - cy) - (pinchStartMidY - cy - pinchStartPosY) * scaleRatio;
+          scale = nextScale;
+          clampPan();
+          applyView();
+        } else if (gestureMode === 'pan' && pointers.size === 1) {
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 6) suppressBackdropClose = true;
+          posX = startPosX + dx;
+          posY = startPosY + dy;
+          clampPan();
+          applyView();
+        } else if (gestureMode === 'swipe' && pointers.size === 1 && lbGallery.length > 1) {
+          var sdx = e.clientX - startX;
+          var sdy = e.clientY - startY;
+          if (Math.abs(sdx) > 12 && Math.abs(sdx) > Math.abs(sdy) * 1.15) {
+            suppressBackdropClose = true;
+            lbImg.classList.add('dragging');
+            swipeDeltaX = sdx;
+            posX = sdx * 0.48;
+            applyView();
+          }
+        }
+      });
+
+      function handlePointerEnd(e) {
+        if (!pointers.has(e.pointerId)) return;
+        var endX = e.clientX, endY = e.clientY;
+        pointers.delete(e.pointerId);
+
+        if (gestureMode === 'pinch') {
+          if (pointers.size === 1) {
+            // Transição suave de 2 dedos para 1 dedo sem pulo
+            var rem = Array.from(pointers.values())[0];
+            startX = rem.x; startY = rem.y;
+            startPosX = posX; startPosY = posY;
+            gestureMode = scale > 1.02 ? 'pan' : 'none';
+          } else {
+            lbImg.classList.remove('dragging');
+            gestureMode = 'none';
+            if (scale < 1.04) resetView(true);
+          }
+          return;
+        }
+
+        var elapsed = Date.now() - swipeStartTime;
+        var moveDist = Math.hypot(endX - startX, endY - startY);
+
+        if (gestureMode === 'swipe') {
+          lbImg.classList.remove('dragging');
+          var velocity = Math.abs(swipeDeltaX) / Math.max(1, elapsed);
+          if (lbGallery.length > 1 && (Math.abs(swipeDeltaX) > 55 || (velocity > 0.35 && Math.abs(swipeDeltaX) > 28))) {
+            var dir = swipeDeltaX < 0 ? 1 : -1;
+            swipeDeltaX = 0;
+            gestureMode = 'none';
+            stepGallery(dir);
+            return;
+          } else if (swipeDeltaX !== 0) {
+            posX = 0;
+            applyView();
+          }
+        }
+
+        // Detecção de duplo toque para dar/tirar zoom
+        if (pointers.size === 0 && moveDist < 14 && elapsed < 260 && e.target === lbImg) {
+          var now = Date.now();
+          if (now - lastTapTime < 320 && Math.hypot(endX - lastTapX, endY - lastTapY) < 42) {
+            lastTapTime = 0;
+            suppressBackdropClose = true;
+            lbImg.classList.remove('dragging');
+            if (scale > 1.15) {
+              resetView(true);
+            } else {
+              var targetScale = 2.3;
+              var cx = window.innerWidth / 2;
+              var cy = window.innerHeight / 2;
+              scale = targetScale;
+              posX = (cx - endX) * (targetScale - 1) * 0.75;
+              posY = (cy - endY) * (targetScale - 1) * 0.75;
+              clampPan();
+              applyView();
+            }
+          } else {
+            lastTapTime = now;
+            lastTapX = endX;
+            lastTapY = endY;
+          }
+        }
+
+        lbImg.classList.remove('dragging');
+        gestureMode = 'none';
+      }
+
+      lb.addEventListener('pointerup', handlePointerEnd);
+      lb.addEventListener('pointercancel', handlePointerEnd);
+
+      document.addEventListener('keydown', function(e) {
+        if (!lb.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLb();
+        else if (e.key === 'ArrowRight') stepGallery(1);
+        else if (e.key === 'ArrowLeft') stepGallery(-1);
+        else if (e.key === '+' || e.key === '=') { scale = Math.min(5, +(scale + 0.5).toFixed(2)); clampPan(); applyView(); }
+        else if (e.key === '-') { scale = Math.max(1, +(scale - 0.5).toFixed(2)); clampPan(); applyView(); }
+        else if (e.key === '0') resetView(true);
+      });
+
+      /* =========================================================================
+         PWA + SERVICE WORKER: GARANTIA 100% OFFLINE (IMAGENS + VÍDEOS)
+         ========================================================================= */
+      var offlineDot = document.getElementById('offline-dot');
+      var offlineText = document.getElementById('offline-status-text');
+      var offlineTrack = document.getElementById('offline-progress-track');
+      var offlineBar = document.getElementById('offline-progress-bar');
+      var btnCacheOffline = document.getElementById('btn-cache-offline');
+
+      function collectAllDomMediaUrls() {
+        var set = new Set();
+        document.querySelectorAll('#portfolio-root img').forEach(function(im) {
+          if (im.dataset.thumbSrc && im.dataset.thumbSrc.indexOf('./') === 0) set.add(im.dataset.thumbSrc);
+          if (im.dataset.mediumSrc && im.dataset.mediumSrc.indexOf('./') === 0) set.add(im.dataset.mediumSrc);
+          if (im.dataset.fullSrc && im.dataset.fullSrc.indexOf('./') === 0) set.add(im.dataset.fullSrc);
+          else if (im.getAttribute('data-fn')) {
+            set.add('./' + encodeURIComponent(im.getAttribute('data-fn')).replace(/%2F/g, '/'));
+          }
+        });
+        document.querySelectorAll('#portfolio-root video').forEach(function(v) {
+          if (v.getAttribute('src') && v.getAttribute('src').indexOf('./') === 0) set.add(v.getAttribute('src'));
+          else if (v.getAttribute('data-fn')) {
+            set.add('./' + encodeURIComponent(v.getAttribute('data-fn')).replace(/%2F/g, '/'));
+          }
+        });
+        return Array.from(set);
+      }
+
+      function setOfflineUI(state, text, btnLabel, pct) {
+        if (!offlineDot || !offlineText) return;
+        offlineDot.className = 'offline-dot' + (state ? ' ' + state : '');
+        offlineText.textContent = text;
+        if (typeof pct === 'number') {
+          offlineTrack.classList.add('active');
+          offlineBar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        } else {
+          offlineTrack.classList.remove('active');
+        }
+        if (btnCacheOffline) {
+          if (btnLabel) {
+            btnCacheOffline.style.display = 'inline-flex';
+            btnCacheOffline.textContent = btnLabel;
+          } else {
+            btnCacheOffline.style.display = 'none';
+          }
+        }
+      }
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+          return navigator.serviceWorker.ready;
+        }).then(function(reg) {
+          var sw = reg.active || navigator.serviceWorker.controller;
+          if (!sw) {
+            setOfflineUI('', 'Recarregue uma vez para ativar o modo offline.', 'Recarregar');
+            btnCacheOffline.onclick = function() { location.reload(); };
+            return;
+          }
+          sw.postMessage({ type: 'CHECK_CACHE_STATUS', urls: collectAllDomMediaUrls() });
+        }).catch(function() {
+          setOfflineUI('', 'Service Worker indisponível neste endereço.', '');
+        });
+
+        navigator.serviceWorker.addEventListener('message', function(event) {
+          var msg = event.data || {};
+          if (msg.type === 'CACHE_STATUS') {
+            if (msg.cached >= msg.total && msg.total > 0) {
+              setOfflineUI('ready', '100% pronto offline (' + msg.cached + ' arquivos salvos no tablet)', '');
+            } else {
+              setOfflineUI('', 'Offline parcial: ' + msg.cached + ' de ' + msg.total + ' arquivos salvos', '⬇ Salvar tudo offline');
+              btnCacheOffline.disabled = false;
+            }
+          } else if (msg.type === 'CACHE_PROGRESS') {
+            var pct = msg.total ? Math.round((msg.done / msg.total) * 100) : 0;
+            setOfflineUI('working', 'Salvando fotos e vídeos offline... ' + msg.done + ' / ' + msg.total + ' (' + pct + '%)', 'Baixando...', pct);
+            btnCacheOffline.disabled = true;
+          } else if (msg.type === 'CACHE_DONE') {
+            btnCacheOffline.disabled = false;
+            if (msg.failed === 0) {
+              setOfflineUI('ready', '✓ 100% pronto offline (' + msg.cached + ' arquivos — pode ativar Modo Avião)', '');
+              showToast('Tudo salvo offline! Teste agora em Modo Avião.');
+            } else {
+              setOfflineUI('ready', 'Salvos ' + msg.cached + ' arquivos offline (' + msg.failed + ' opcionais ausentes)', 'Tentar novamente');
+              showToast('Cache offline concluído (' + msg.cached + ' arquivos salvos).');
+            }
+          }
+        });
+
+        if (btnCacheOffline) {
+          btnCacheOffline.addEventListener('click', function() {
+            if (navigator.storage && navigator.storage.persist) {
+              navigator.storage.persist().catch(function() {});
+            }
+            navigator.serviceWorker.ready.then(function(reg) {
+              var sw = reg.active || navigator.serviceWorker.controller;
+              if (!sw) { location.reload(); return; }
+              btnCacheOffline.disabled = true;
+              setOfflineUI('working', 'Iniciando download offline de todas as obras e vídeos...', 'Baixando...', 2);
+              sw.postMessage({ type: 'PRECACHE_ALL', urls: collectAllDomMediaUrls() });
+            });
+          });
+        }
+      } else {
+        setOfflineUI('', 'Aberto localmente — para cache automático no navegador do tablet, acesse via HTTPS (uni.redblu.fun).', '');
+      }
+    });
+  </script>
+</body></html>
