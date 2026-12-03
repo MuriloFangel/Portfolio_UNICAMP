@@ -1,7 +1,7 @@
 {
   "name": "Portfólio Digital — DescArte e Processos",
   "short_name": "Portfólio",
-  "description": "Portfólio digital de Artes Visuais — DescArte, Desenho, Pintura, Tridimensional, Ilustração, Fotografia e Audiovisual.",
+  "description": "Portfólio digital de Artes Visuais — Audiovisual, Fotografia, Ilustração, Tridimensional, Pintura, Desenho e DescArte.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

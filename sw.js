@@ -1,5 +1,5 @@
-/* Service Worker — Portfólio Digital 100% Offline (inclui Range 206 para vídeos MP4) */
-const CACHE_NAME = 'portfolio-digital-offline-v3';
+/* Service Worker — Portfólio Digital 100% Offline (v4 — sem travar no vídeo grande) */
+const CACHE_NAME = 'portfolio-digital-offline-v4';
 
 const CORE_ASSETS = [
   './',
@@ -269,8 +269,7 @@ const MEDIA_ASSETS = [
   "./muri_lo.fm_1759716836_3737098147920206474_7212802599.webp",
   "./muri_lo.fm_1759716836_3737098147844653820_7212802599.webp",
   "./curta%20descarte.mp4",
-  "./VID-20250603-WA0116.mp4",
-  "./Mimo%20a%20gente%20NUNCA%20esquece.mp4"
+  "./VID-20250603-WA0116.mp4"
 ];
 
 const ALL_ASSETS = CORE_ASSETS.concat(MEDIA_ASSETS);
@@ -353,13 +352,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Suporte a streaming/seek de vídeos MP4 offline (HTTP 206 Partial Content)
   if (req.headers.has('range')) {
     event.respondWith(handleRangeRequest(req));
     return;
   }
 
-  // Navegação principal (index.html): tenta rede com fallback imediato ao cache offline
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then((resp) => {
@@ -376,7 +373,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Mídias e assets estáticos: Cache-First (abertura instantânea offline)
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(req, { ignoreSearch: true });
@@ -394,9 +390,19 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+async function fetchWithTimeout(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(new Request(url, { cache: 'no-cache' }), { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function checkCacheStatus(extraUrls) {
   const cache = await caches.open(CACHE_NAME);
-  const list = Array.from(new Set(ALL_ASSETS.concat(extraUrls || [])));
+  const list = Array.from(new Set(CORE_ASSETS.concat(extraUrls && extraUrls.length ? extraUrls : MEDIA_ASSETS)));
   let cachedCount = 0;
   for (const u of list) {
     const match = await cache.match(new Request(u), { ignoreSearch: true });
@@ -405,34 +411,36 @@ async function checkCacheStatus(extraUrls) {
   return { cached: cachedCount, total: list.length };
 }
 
-async function precacheAllAssets(extraUrls, clientId) {
+async function precacheAllAssets(extraUrls) {
   const cache = await caches.open(CACHE_NAME);
-  const list = Array.from(new Set(ALL_ASSETS.concat(extraUrls || [])));
+  const list = Array.from(new Set(CORE_ASSETS.concat(extraUrls && extraUrls.length ? extraUrls : MEDIA_ASSETS)));
   const total = list.length;
   let done = 0;
   let cached = 0;
   let failed = 0;
   let cursor = 0;
 
-  async function notify(type) {
+  async function notify(type, current) {
     const clients = await self.clients.matchAll({ includeUncontrolled: true });
     for (const c of clients) {
-      c.postMessage({ type, done, cached, failed, total });
+      c.postMessage({ type, done, cached, failed, total, current: current || '' });
     }
   }
 
-  await notify('CACHE_PROGRESS');
+  await notify('CACHE_PROGRESS', '');
 
   async function worker() {
     while (cursor < total) {
       const idx = cursor++;
       const url = list[idx];
+      const shortName = decodeURIComponent(url.split('/').pop() || url);
       try {
         const existing = await cache.match(new Request(url), { ignoreSearch: true });
         if (existing) {
           cached++;
         } else {
-          const resp = await fetch(new Request(url, { cache: 'no-cache' }));
+          await notify('CACHE_PROGRESS', shortName);
+          const resp = await fetchWithTimeout(url, 20000);
           if (resp && resp.status === 200) {
             await cache.put(new Request(url), resp.clone());
             cached++;
@@ -445,14 +453,14 @@ async function precacheAllAssets(extraUrls, clientId) {
       }
       done++;
       if (done % 3 === 0 || done === total) {
-        await notify('CACHE_PROGRESS');
+        await notify('CACHE_PROGRESS', shortName);
       }
     }
   }
 
   const concurrency = 4;
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
-  await notify('CACHE_DONE');
+  await notify('CACHE_DONE', '');
 }
 
 self.addEventListener('message', (event) => {
@@ -464,6 +472,6 @@ self.addEventListener('message', (event) => {
       }
     });
   } else if (data.type === 'PRECACHE_ALL') {
-    precacheAllAssets(data.urls, event.source ? event.source.id : null);
+    precacheAllAssets(data.urls);
   }
 });

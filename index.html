@@ -99,7 +99,6 @@
     .btn.active-edit { background: #18181b; color: #ffffff; border-color: #18181b; }
     .btn-danger-sel, .btn-danger-confirm { background: #dc2626; color: #ffffff; border-color: #dc2626; }
 
-    /* Botão Editar oculto por padrão na entrevista (aparece com ?edit=1 ou segurando o título por 2s) */
     #btn-toggle-edit { display: none; }
     body.edit-unlocked #btn-toggle-edit,
     body.edit-mode #btn-toggle-edit { display: inline-flex; }
@@ -200,28 +199,14 @@
     .sec-content ul { margin: 6px 0 12px; padding-left: 20px; }
     .sec-content li { margin-bottom: 6px; outline: none; }
 
-    /* AJUSTE DE MARGENS PARA TABLET 9" E TELAS MENORES */
     @media (max-width: 900px) {
-      body {
-        padding-left: 10px;
-        padding-right: 10px;
-      }
-      .topbar {
-        padding-left: 10px;
-        padding-right: 10px;
-      }
-      summary {
-        padding: 10px 11px;
-        gap: 8px;
-      }
-      .sec-content {
-        padding: 10px 10px 14px;
-      }
+      body { padding-left: 10px; padding-right: 10px; }
+      .topbar { padding-left: 10px; padding-right: 10px; }
+      summary { padding: 10px 11px; gap: 8px; }
+      .sec-content { padding: 10px 10px 14px; }
       details.sec-level-2 > .sec-content,
       details.sec-level-3 > .sec-content,
-      details.sec-level-4 > .sec-content {
-        padding: 8px 8px 12px;
-      }
+      details.sec-level-4 > .sec-content { padding: 8px 8px 12px; }
     }
 
     @media (max-width: 560px) {
@@ -230,7 +215,6 @@
       .sum-preview img { width: 30px; height: 30px; }
     }
 
-    /* ESTILOS PARA O MODO DE EDIÇÃO DE TEXTO */
     body.edit-mode .sum-label[contenteditable="true"],
     body.edit-mode .sec-content p[contenteditable="true"],
     body.edit-mode .sec-content li[contenteditable="true"] {
@@ -336,7 +320,39 @@
       border: 1px solid var(--border);
     }
     .video-box video { width: 100%; max-height: 520px; display: block; background: #000; }
-    .video-caption { padding: 8px 12px; background: #f4f4f5; color: var(--muted); font-size: 0.85rem; }
+    .video-caption {
+      padding: 8px 12px;
+      background: #f4f4f5;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-video-local {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      min-height: 32px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .btn-video-local.saved {
+      border-color: #16a34a;
+      color: #15803d;
+      background: #f0fdf4;
+    }
 
     /* BARRA DISCRETA DE STATUS OFFLINE NO RODAPÉ */
     .offline-footer {
@@ -406,7 +422,7 @@
     .modal-card p { margin: 0 0 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-    /* LIGHTBOX COM PINÇA DE ZOOM, DUPLO TOQUE, SWIPE E SETAS LATERAIS */
+    /* LIGHTBOX */
     #lightbox {
       display: none;
       position: fixed;
@@ -542,9 +558,9 @@
       <div class="controls">
         <button type="button" class="btn" id="btn-toggle-edit">Editar</button>
         <button type="button" class="btn" id="btn-save-header" style="display: none;">Salvar HTML</button>
-        <button type="button" class="btn" id="btn-rotate-selected" style="display: inline-flex;">Rotacionar 90</button>
-        <button type="button" class="btn" id="btn-move-up" style="display: inline-flex;">Mover p/ Cima</button>
-        <button type="button" class="btn" id="btn-move-down" style="display: inline-flex;">Mover p/ Baixo</button>
+        <button type="button" class="btn" id="btn-rotate-selected" style="display: none;">Rotacionar 90</button>
+        <button type="button" class="btn" id="btn-move-up" style="display: none;">Mover p/ Cima</button>
+        <button type="button" class="btn" id="btn-move-down" style="display: none;">Mover p/ Baixo</button>
         <button type="button" class="btn btn-danger-sel" id="btn-delete-selected" style="display: none;">Excluir (1)</button>
         <button type="button" class="btn" id="btn-open-all">Abrir tudo</button>
         <button type="button" class="btn" id="btn-close-all">Recolher tudo</button>
@@ -553,9 +569,116 @@
   </header>
 
   <main class="portfolio-root" id="portfolio-root">
-    
-    <!-- SEÇÃO 1: DESCARTE (INTOCÁVEL - CÓPIA EXATA DO ORIGINAL) -->
-    <details class="sec-level-1" id="sec-descarte" open="">
+
+    <!-- 1 (INVERTIDA): AUDIOVISUAL -->
+    <details class="sec-level-1" id="sec-audiovisual">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Audiovisual — Documentário e Memória Urbana</span></span></summary>
+      <div class="sec-content">
+        <p>Documentário em curta-metragem produzido em 2022 para o <em>FEC (Festival Estudantil de Curtas) — Cadê?</em>, investigando a história, o impacto social e o fechamento da antiga fábrica de brinquedos Mimo, em Itu (SP). O filme articula relatos de ex-trabalhadores e moradores com materiais de arquivo e encenações visuais gravadas nas próprias ruínas da fábrica.</p>
+        <p><strong>Minhas participações diretas:</strong> Edição de vídeo, sonorização e participação na direção visual e captação nas ruínas.</p>
+        <div class="video-box">
+          <video controls="" playsinline="" preload="metadata" id="mimo-video" data-local-only="1" data-fn="Mimo a gente NUNCA esquece.mp4" data-loaded="1" src="./Mimo%20a%20gente%20NUNCA%20esquece.mp4"></video>
+          <div class="video-caption">
+            <span>Curta-metragem documental: Mimo a gente NUNCA esquece (FEC 2022 — Cadê?, 4m00s)</span>
+            <button type="button" class="btn-video-local" id="btn-select-mimo">📂 Selecionar vídeo</button>
+            <input type="file" id="mimo-file-input" accept="video/*" style="display:none;">
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2 (INVERTIDA): FOTOGRAFIA -->
+    <details class="sec-level-1" id="sec-fotografia">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Fotografia — Registros Autorais</span></span></summary>
+      <div class="sec-content">
+        <p>Exploração do contraste, silhueta e composição.</p>
+        <div class="mosaic-grid">
+          <div class="mosaic-row"><div class="mosaic-tile" style="height: 105.825px; width: 105.825px; flex: 0 0 105.825px;"><img data-fn="muri_lo.fm_1759716576_3737095961530198927_7212802599.webp" alt="Igreja 6" style="width: 105.825px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961530198927_7212802599.webp"></div><div class="mosaic-tile" style="height: 105.825px; width: 105.825px; flex: 0 0 105.825px;"><img data-fn="muri_lo.fm_1759716576_3737095961521799229_7212802599.webp" alt="Pássaro 2" style="width: 105.825px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521799229_7212802599.webp"></div><div class="mosaic-tile" style="height: 105.825px; width: 105.825px; flex: 0 0 105.825px;"><img data-fn="muri_lo.fm_1759716576_3737095961521777895_7212802599.webp" alt="Pássaro 1" style="width: 105.825px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521777895_7212802599.webp"></div><div class="mosaic-tile" style="height: 105.825px; width: 59.5263px; flex: 0 0 59.5263px;"><img data-fn="IMDownloader_muri_lo.fm_highlight_3463067966355417285.webp" alt="Igreja 1" style="width: 59.5263px; height: 105.825px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./IMDownloader_muri_lo.fm_highlight_3463067966355417285.webp"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 194.5px; width: 194.5px; flex: 0 0 194.5px;"><img data-fn="muri_lo.fm_1759716576_3737095961521751362_7212802599.webp" alt="Igreja 4" style="width: 194.5px; height: 194.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521751362_7212802599.webp"></div><div class="mosaic-tile" style="height: 194.5px; width: 194.5px; flex: 0 0 194.5px;"><img data-fn="muri_lo.fm_1759716576_3737095961513400081_7212802599.webp" alt="Igreja 3" style="width: 194.5px; height: 194.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961513400081_7212802599.webp"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 127.667px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="muri_lo.fm_1759716836_3737098147861432668_7212802599.webp" alt="Natureza 2" style="width: 127.667px; height: 127.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147861432668_7212802599.webp"></div><div class="mosaic-tile" style="height: 127.667px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="muri_lo.fm_1759716836_3737098147920206474_7212802599.webp" alt="Urbano" style="width: 127.667px; height: 127.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147920206474_7212802599.webp"></div><div class="mosaic-tile" style="height: 127.667px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="muri_lo.fm_1759716836_3737098147844653820_7212802599.webp" alt="Natureza 1" style="width: 127.667px; height: 127.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147844653820_7212802599.webp"></div></div></div>
+      </div>
+    </details>
+
+    <!-- 3 (INVERTIDA): ILUSTRAÇÃO DIGITAL, COLAGEM E PRODUÇÃO PESSOAL -->
+    <details class="sec-level-1" id="sec-ilustracao-colagem">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ilustração Digital, Colagem e Produção Pessoal</span></span></summary>
+      <div class="sec-content">
+        <p>Experimentação de materiais e expressão pessoal</p>
+        
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ilustrações Digitais</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 78.3768px; width: 78.3768px; flex: 0 0 78.3768px;"><img data-fn="muri_lo.fm_1709580929_3316527674077629953_7212802599.webp" alt="Face Nuvem 1" style="width: 78.3768px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674077629953_7212802599.webp"></div><div class="mosaic-tile" style="height: 78.3768px; width: 78.3768px; flex: 0 0 78.3768px;"><img data-fn="muri_lo.fm_1709580929_3316527674077656102_7212802599.webp" alt="Face Nuvem 2" style="width: 78.3768px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674077656102_7212802599.webp"></div><div class="mosaic-tile" style="height: 78.3768px; width: 78.3768px; flex: 0 0 78.3768px;"><img data-fn="muri_lo.fm_1709580929_3316527674144609696_7212802599.webp" alt="Face Nuvem 3" style="width: 78.3768px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674144609696_7212802599.webp"></div><div class="mosaic-tile" style="height: 78.3768px; width: 58.7826px; flex: 0 0 58.7826px;"><img data-fn="IMG_20260408_022630.jpg" alt="Fantasma Biscuit" style="width: 58.7826px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260408_022630.jpg.jpg" data-full-src="./IMG_20260408_022630.jpg" data-medium-src="./medium/IMG_20260408_022630.jpg.jpg"></div><div class="mosaic-tile" style="height: 78.3768px; width: 44.087px; flex: 0 0 44.087px;"><img data-fn="IMG-20250617-WA0049.jpeg" alt="Esboço Digital" style="width: 44.087px; height: 78.3768px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250617-WA0049.jpeg.jpg" data-full-src="./IMG-20250617-WA0049.jpeg" data-medium-src="./medium/IMG-20250617-WA0049.jpeg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 116.667px; width: 116.667px; flex: 0 0 116.667px;"><img data-fn="muri_lo.fm_1714798003_3360291660775092022_7212802599 (1).jpg" alt="Retrato 1" style="width: 116.667px; height: 116.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg.jpg"></div><div class="mosaic-tile" style="height: 116.667px; width: 116.667px; flex: 0 0 116.667px;"><img data-fn="muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg" alt="Retrato 3" style="width: 116.667px; height: 116.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg.jpg"></div><div class="mosaic-tile" style="height: 116.667px; width: 116.667px; flex: 0 0 116.667px;"><img data-fn="muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg" alt="Retrato 2" style="width: 116.667px; height: 116.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 178px; width: 178px; flex: 0 0 178px;"><img data-fn="IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_0.webp" alt="Ilustração PB" style="width: 178px; height: 178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_0.webp"></div><div class="mosaic-tile" style="height: 178px; width: 178px; flex: 0 0 178px;"><img data-fn="IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_1.webp" alt="Pixel Art" style="width: 178px; height: 178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_1.webp"></div></div></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Colagens, Stencil e Cadernos</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 83.8751px; width: 47.1798px; flex: 0 0 47.1798px;"><img alt="1000375584.jpg" style="width: 47.1798px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./1000375584.jpg" data-fn="1000375584.jpg" decoding="async" data-thumb-src="./thumbs/1000375584.jpg.jpg" data-medium-src="./medium/1000375584.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 47.1546px; flex: 0 0 47.1546px;"><img alt="1000375581.jpg" style="width: 47.1546px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5622" data-base-ratio="0.5622" data-full-src="./1000375581.jpg" data-fn="1000375581.jpg" decoding="async" data-thumb-src="./thumbs/1000375581.jpg.jpg" data-medium-src="./medium/1000375581.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 149.113px; flex: 0 0 149.113px;"><img data-fn="IMG-20250412-WA0082.jpg" alt="Sketchbook 5" style="width: 149.113px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250412-WA0082.jpg.jpg" data-full-src="./IMG-20250412-WA0082.jpg" data-medium-src="./medium/IMG-20250412-WA0082.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 47.3978px; flex: 0 0 47.3978px;"><img alt="1000375580.jpg" data-ratio="0.5651" style="width: 47.3978px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-base-ratio="0.5651" data-full-src="./1000375580.jpg" data-fn="1000375580.jpg" decoding="async" data-thumb-src="./thumbs/1000375580.jpg.jpg" data-medium-src="./medium/1000375580.jpg.jpg"></div><div class="mosaic-tile" style="height: 83.8751px; width: 47.1546px; flex: 0 0 47.1546px;"><img alt="1000375595.jpg" style="width: 47.1546px; height: 83.8751px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5622" data-base-ratio="0.5622" data-full-src="./1000375595.jpg" data-fn="1000375595.jpg" decoding="async" data-thumb-src="./thumbs/1000375595.jpg.jpg" data-medium-src="./medium/1000375595.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250414-WA0115.jpg" alt="Sketchbook 6" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250414-WA0115.jpg.jpg" data-full-src="./IMG-20250414-WA0115.jpg" data-medium-src="./medium/IMG-20250414-WA0115.jpg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0132.jpeg" alt="Sketchbook 1" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0132.jpeg.jpg" data-full-src="./IMG-20250526-WA0132.jpeg" data-medium-src="./medium/IMG-20250526-WA0132.jpeg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0135.jpeg" alt="Sketchbook 2" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0135.jpeg.jpg" data-full-src="./IMG-20250526-WA0135.jpeg" data-medium-src="./medium/IMG-20250526-WA0135.jpeg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0137.jpeg" alt="Sketchbook 3" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0137.jpeg.jpg" data-full-src="./IMG-20250526-WA0137.jpeg" data-medium-src="./medium/IMG-20250526-WA0137.jpeg.jpg"></div><div class="mosaic-tile" style="height: 120.178px; width: 67.6px; flex: 0 0 67.6px;"><img data-fn="IMG-20250526-WA0162.jpeg" alt="Sketchbook 4" style="width: 67.6px; height: 120.178px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0162.jpeg.jpg" data-full-src="./IMG-20250526-WA0162.jpeg" data-medium-src="./medium/IMG-20250526-WA0162.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 106.039px; width: 59.6471px; flex: 0 0 59.6471px;"><img data-fn="IMG-20250527-WA0142.jpeg" alt="Caderno 4" style="width: 59.6471px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0142.jpeg.jpg" data-full-src="./IMG-20250527-WA0142.jpeg" data-medium-src="./medium/IMG-20250527-WA0142.jpeg.jpg"></div><div class="mosaic-tile" style="height: 106.039px; width: 59.6471px; flex: 0 0 59.6471px;"><img data-fn="IMG-20250527-WA0135.jpeg" alt="Caderno 3" style="width: 59.6471px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0135.jpeg.jpg" data-full-src="./IMG-20250527-WA0135.jpeg" data-medium-src="./medium/IMG-20250527-WA0135.jpeg.jpg"></div><div class="mosaic-tile" style="height: 106.039px; width: 59.6471px; flex: 0 0 59.6471px;"><img data-fn="IMDownloader_muri_lo.fm_highlight_3979244914838246261.webp" alt="Textura Cartazes" style="width: 59.6471px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./IMDownloader_muri_lo.fm_highlight_3979244914838246261.webp"></div><div class="mosaic-tile" style="height: 106.039px; width: 79.5294px; flex: 0 0 79.5294px;"><img data-fn="IMG_20260905_005715.jpg" alt="Stencil 3" style="width: 79.5294px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260905_005715.jpg.jpg" data-full-src="./IMG_20260905_005715.jpg" data-medium-src="./medium/IMG_20260905_005715.jpg.jpg"></div><div class="mosaic-tile" style="height: 106.039px; width: 79.5294px; flex: 0 0 79.5294px;"><img data-fn="IMG_20260904_232813.jpg" alt="Stencil 2" style="width: 79.5294px; height: 106.039px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260904_232813.jpg.jpg" data-full-src="./IMG_20260904_232813.jpg" data-medium-src="./medium/IMG_20260904_232813.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 169.697px; width: 127.273px; flex: 0 0 127.273px;"><img data-fn="IMG_20251112_221106.jpg" alt="Colagem 1" style="width: 127.273px; height: 169.697px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251112_221106.jpg.jpg" data-full-src="./IMG_20251112_221106.jpg" data-medium-src="./medium/IMG_20251112_221106.jpg.jpg"></div><div class="mosaic-tile" style="height: 169.697px; width: 95.4545px; flex: 0 0 95.4545px;"><img data-fn="IMG_20251113_135428.jpg" alt="Colagem 2" style="width: 95.4545px; height: 169.697px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG_20251113_135428.jpg.jpg" data-full-src="./IMG_20251113_135428.jpg" data-medium-src="./medium/IMG_20251113_135428.jpg.jpg"></div><div class="mosaic-tile" style="height: 169.697px; width: 127.273px; flex: 0 0 127.273px;"><img data-fn="IMG_20251124_214843.jpg" alt="Colagem 3" style="width: 127.273px; height: 169.697px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251124_214843.jpg.jpg" data-full-src="./IMG_20251124_214843.jpg" data-medium-src="./medium/IMG_20251124_214843.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 170.883px; width: 227.838px; flex: 0 0 227.838px;"><img data-fn="IMG-20250725-WA0005.jpg" alt="Caderno Pessoal 2" style="width: 227.838px; height: 170.883px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG-20250725-WA0005.jpg.jpg" data-full-src="./IMG-20250725-WA0005.jpg" data-medium-src="./medium/IMG-20250725-WA0005.jpg.jpg"></div><div class="mosaic-tile" style="height: 170.883px; width: 128.162px; flex: 0 0 128.162px;"><img data-fn="IMG-20250725-WA0000.jpg" alt="Caderno Pessoal 1" style="width: 128.162px; height: 170.883px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG-20250725-WA0000.jpg.jpg" data-full-src="./IMG-20250725-WA0000.jpg" data-medium-src="./medium/IMG-20250725-WA0000.jpg.jpg"></div></div></div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- 4 (INVERTIDA): TRIDIMENSIONAL -->
+    <details class="sec-level-1" id="sec-tridimensional">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Tridimensional — Modelagem em Argila</span></span></summary>
+      <div class="sec-content">
+        <p>Modelagem em argila, experimentação figurativa.</p>
+        <div class="mosaic-grid">
+          <div class="mosaic-row"><div class="mosaic-tile" style="height: 124.801px; width: 166.398px; flex: 0 0 166.398px;"><img data-fn="IMG-20250513-WA0116.jpg" alt="Peixe Argila" style="width: 166.398px; height: 124.801px; transform: translate(-50%, -50%) rotate(180deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG-20250513-WA0116.jpg.jpg" data-full-src="./IMG-20250513-WA0116.jpg" data-medium-src="./medium/IMG-20250513-WA0116.jpg.jpg" data-rotation="180"></div><div class="mosaic-tile" style="height: 124.801px; width: 70.2008px; flex: 0 0 70.2008px;"><img data-fn="IMG-20250527-WA0166.jpeg" alt="Rosto Argila 1" style="width: 70.2008px; height: 124.801px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0166.jpeg.jpg" data-full-src="./IMG-20250527-WA0166.jpeg" data-medium-src="./medium/IMG-20250527-WA0166.jpeg.jpg"></div><div class="mosaic-tile" style="height: 124.801px; width: 70.2008px; flex: 0 0 70.2008px;"><img data-fn="IMG-20250527-WA0168.jpeg" alt="Rosto Argila 2" style="width: 70.2008px; height: 124.801px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0168.jpeg.jpg" data-full-src="./IMG-20250527-WA0168.jpeg" data-medium-src="./medium/IMG-20250527-WA0168.jpeg.jpg"></div><div class="mosaic-tile" style="height: 124.801px; width: 70.2008px; flex: 0 0 70.2008px;"><img data-fn="IMG-20250603-WA0120.jpeg" alt="Boca Argila" style="width: 70.2008px; height: 124.801px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250603-WA0120.jpeg.jpg" data-full-src="./IMG-20250603-WA0120.jpeg" data-medium-src="./medium/IMG-20250603-WA0120.jpeg.jpg"></div></div></div>
+        <div class="video-box">
+          <video controls="" playsinline="" preload="metadata" data-fn="VID-20250603-WA0116.mp4" data-loaded="1" src="./VID-20250603-WA0116.mp4"></video>
+          <div class="video-caption">Registro de processo: Modelagem em argila</div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5 (INVERTIDA): PINTURA -->
+    <details class="sec-level-1" id="sec-pintura">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Pintura — Valoração, Cor e Paisagem</span></span></summary>
+      <div class="sec-content">
+        <p>Produções focadas no comportamento da luz, valoração, matiz e saturação. Sólidos geométricos em guache, paisagens e objetos em tinta à óleo.</p>
+        <div class="mosaic-grid">
+          <div class="mosaic-row"><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0131.jpeg" alt="Guache 1" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0131.jpeg.jpg" data-full-src="./IMG-20250514-WA0131.jpeg" data-medium-src="./medium/IMG-20250514-WA0131.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0133.jpeg" alt="Guache 3" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0133.jpeg.jpg" data-full-src="./IMG-20250514-WA0133.jpeg" data-medium-src="./medium/IMG-20250514-WA0133.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0132.jpeg" alt="Guache 2" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0132.jpeg.jpg" data-full-src="./IMG-20250514-WA0132.jpeg" data-medium-src="./medium/IMG-20250514-WA0132.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250430-WA0100.jpeg" alt="Perspectiva 2" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250430-WA0100.jpeg.jpg" data-full-src="./IMG-20250430-WA0100.jpeg" data-medium-src="./medium/IMG-20250430-WA0100.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250430-WA0104.jpeg" alt="Perspectiva 3" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250430-WA0104.jpeg.jpg" data-full-src="./IMG-20250430-WA0104.jpeg" data-medium-src="./medium/IMG-20250430-WA0104.jpeg.jpg"></div><div class="mosaic-tile" style="height: 71.8116px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG-20250514-WA0135.jpeg" alt="Guache 4" style="width: 127.667px; height: 71.8116px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250514-WA0135.jpeg.jpg" data-full-src="./IMG-20250514-WA0135.jpeg" data-medium-src="./medium/IMG-20250514-WA0135.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20250903_201639.jpg" alt="Óleo Jarra Processo" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250903_201639.jpg.jpg" data-full-src="./IMG_20250903_201639.jpg" data-medium-src="./medium/IMG_20250903_201639.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20250903_203807.jpg" alt="Óleo Jarra Final" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250903_203807.jpg.jpg" data-full-src="./IMG_20250903_203807.jpg" data-medium-src="./medium/IMG_20250903_203807.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20251008_203335.jpg" alt="Óleo Urbano 1" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251008_203335.jpg.jpg" data-full-src="./IMG_20251008_203335.jpg" data-medium-src="./medium/IMG_20251008_203335.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20251029_202724.jpg" alt="Óleo Urbano 2" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251029_202724.jpg.jpg" data-full-src="./IMG_20251029_202724.jpg" data-medium-src="./medium/IMG_20251029_202724.jpg.jpg"></div><div class="mosaic-tile" style="height: 98.9333px; width: 74.2px; flex: 0 0 74.2px;"><img data-fn="IMG_20251105_204152.jpg" alt="Óleo Urbano 3" style="width: 74.2px; height: 98.9333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251105_204152.jpg.jpg" data-full-src="./IMG_20251105_204152.jpg" data-medium-src="./medium/IMG_20251105_204152.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 170.222px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG_20251112_204943.jpg" alt="Óleo Paisagem 1" style="width: 127.667px; height: 170.222px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251112_204943.jpg.jpg" data-full-src="./IMG_20251112_204943.jpg" data-medium-src="./medium/IMG_20251112_204943.jpg.jpg"></div><div class="mosaic-tile" style="height: 170.222px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG_20251211_184753.jpg" alt="Óleo Paisagem 3" style="width: 127.667px; height: 170.222px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251211_184753.jpg.jpg" data-full-src="./IMG_20251211_184753.jpg" data-medium-src="./medium/IMG_20251211_184753.jpg.jpg"></div><div class="mosaic-tile" style="height: 170.222px; width: 127.667px; flex: 0 0 127.667px;"><img data-fn="IMG_20251118_174050.jpg" alt="Óleo Paisagem 2" style="width: 127.667px; height: 170.222px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251118_174050.jpg.jpg" data-full-src="./IMG_20251118_174050.jpg" data-medium-src="./medium/IMG_20251118_174050.jpg.jpg"></div></div><div class="mosaic-break"></div></div>
+      </div>
+    </details>
+
+    <!-- 6 (INVERTIDA): DESENHO -->
+    <details class="sec-level-1" id="sec-desenho">
+      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Desenho — Perspectiva, Observação e Variações Gráficas</span></span></summary>
+      <div class="sec-content">
+        <p>Representação espacial e construção do olhar. Geometria de formas em perspectiva e o desenho de observação de cenários reais. Esboços gestuais e estudos de variação de linguagem (registros caligráficos, geométricos e orgânicos).</p>
+        
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Perspectiva e Geometria</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 152.117px; width: 85.566px; flex: 0 0 85.566px;"><img data-fn="IMG-20250430-WA0120.jpeg" alt="Perspectiva 4" style="width: 85.566px; height: 152.117px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250430-WA0120.jpeg.jpg" data-full-src="./IMG-20250430-WA0120.jpeg" data-medium-src="./medium/IMG-20250430-WA0120.jpeg.jpg"></div><div class="mosaic-tile" style="height: 152.117px; width: 270.434px; flex: 0 0 270.434px;"><img data-fn="IMG-20250507-WA0156.jpeg" alt="Perspectiva 6" style="width: 270.434px; height: 152.117px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250507-WA0156.jpeg.jpg" data-full-src="./IMG-20250507-WA0156.jpeg" data-medium-src="./medium/IMG-20250507-WA0156.jpeg.jpg"></div></div></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Observação e Variações Gráficas</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 96.0009px; width: 72.0007px; flex: 0 0 72.0007px;"><img data-fn="IMG_20250514_215301.jpg" alt="Desenho Cruz" style="width: 72.0007px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250514_215301.jpg.jpg" data-full-src="./IMG_20250514_215301.jpg" data-medium-src="./medium/IMG_20250514_215301.jpg.jpg"></div><div class="mosaic-tile" style="height: 96.0009px; width: 72.0007px; flex: 0 0 72.0007px;"><img data-fn="IMG_20250925_123348.jpg" alt="Desenho Cruz Caderno" style="width: 72.0007px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_123348.jpg.jpg" data-full-src="./IMG_20250925_123348.jpg" data-medium-src="./medium/IMG_20250925_123348.jpg.jpg"></div><div class="mosaic-tile" style="height: 96.0009px; width: 127.998px; flex: 0 0 127.998px;"><img data-fn="IMG_20250910_194213.jpg" alt="Variações Gráficas Velas" style="width: 127.998px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_20250910_194213.jpg.jpg" data-full-src="./IMG_20250910_194213.jpg" data-medium-src="./medium/IMG_20250910_194213.jpg.jpg"></div><div class="mosaic-tile" style="height: 96.0009px; width: 72.0007px; flex: 0 0 72.0007px;"><img data-fn="IMG_20250925_201909.jpg" alt="Esboço Gestual" style="width: 72.0007px; height: 96.0009px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_201909.jpg.jpg" data-full-src="./IMG_20250925_201909.jpg" data-medium-src="./medium/IMG_20250925_201909.jpg.jpg"></div></div></div>
+          </div>
+        </details>
+
+        <details class="sec-level-2" open="">
+          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Transfiguração</span></span></summary>
+          <div class="sec-content">
+            <div class="mosaic-grid">
+              <div class="mosaic-row"><div class="mosaic-tile" style="height: 82.5613px; width: 110.079px; flex: 0 0 110.079px;"><img data-fn="IMG_20250918_194947.jpg" alt="Referência Paisagem" style="width: 110.079px; height: 82.5613px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_20250918_194947.jpg.jpg" data-full-src="./IMG_20250918_194947.jpg" data-medium-src="./medium/IMG_20250918_194947.jpg.jpg"></div><div class="mosaic-tile" style="height: 82.5613px; width: 61.921px; flex: 0 0 61.921px;"><img data-fn="IMG_20250924_221657.jpg" alt="Pareidolia 1" style="width: 61.921px; height: 82.5613px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250924_221657.jpg.jpg" data-full-src="./IMG_20250924_221657.jpg" data-medium-src="./medium/IMG_20250924_221657.jpg.jpg"></div><div class="mosaic-tile" style="height: 82.5613px; width: 61.921px; flex: 0 0 61.921px;"><img data-fn="IMG_20250925_193700.jpg" alt="Pareidolia 2" style="width: 61.921px; height: 82.5613px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_193700.jpg.jpg" data-full-src="./IMG_20250925_193700.jpg" data-medium-src="./medium/IMG_20250925_193700.jpg.jpg"></div><div class="mosaic-tile" style="height: 82.5613px; width: 110.079px; flex: 0 0 110.079px;"><img data-fn="IMG_20250925_203517.jpg" alt="Pareidolia 3" style="width: 82.5613px; height: 110.079px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_203517.jpg.jpg" data-full-src="./IMG_20250925_203517.jpg" data-medium-src="./medium/IMG_20250925_203517.jpg.jpg" data-rotation="270"></div></div></div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- 7 (INVERTIDA): DESCARTE (INTOCÁVEL INTERNAMENTE) -->
+    <details class="sec-level-1" id="sec-descarte">
       <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">DescArte — Projeto Final (1º Ano, UNESPAR)</span></span></summary>
       <div class="sec-content">
         
@@ -583,7 +706,7 @@
                 <p>A conceituação, o planejamento e a execução ocorreram de modo integrado por todo o grupo: mesmo nos trechos referentes ao percurso de um integrante específico, todos intervieram e participaram ativamente da construção coletiva.</p>
                 <p><strong>Minhas participações diretas:</strong> Disposição dos elementos e composição visual; planejamento do ângulo de visualização e registro fotográfico; construção do trilho do trem, do relevo e da rua com bicicleta; e queima controlada com fogo para criar as bordas irregulares da peça.</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 422.26px; width: 563px; flex: 0 0 563px;" data-row-group="0"><img data-fn="percursos-descarte-2.jpg" alt="percursos-descarte-2.jpg" decoding="async" style="width: 563px; height: 422.26px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/percursos-descarte-2.jpg.jpg" data-full-src="./percursos-descarte-2.jpg" data-medium-src="./medium/percursos-descarte-2.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 422.26px; width: 563px; flex: 0 0 563px;" data-row-group="1"><img data-fn="percursos-descarte.jpg" alt="percursos-descarte.jpg" decoding="async" style="width: 563px; height: 422.26px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/percursos-descarte.jpg.jpg" data-full-src="./percursos-descarte.jpg" data-medium-src="./medium/percursos-descarte.jpg.jpg"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 120.753px; width: 161px; flex: 0 0 161px;"><img data-fn="percursos-descarte-2.jpg" alt="percursos-descarte-2.jpg" decoding="async" style="width: 161px; height: 120.753px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/percursos-descarte-2.jpg.jpg" data-full-src="./percursos-descarte-2.jpg" data-medium-src="./medium/percursos-descarte-2.jpg.jpg"></div><div class="mosaic-tile" style="height: 120.753px; width: 161px; flex: 0 0 161px;"><img data-fn="percursos-descarte.jpg" alt="percursos-descarte.jpg" decoding="async" style="width: 161px; height: 120.753px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/percursos-descarte.jpg.jpg" data-full-src="./percursos-descarte.jpg" data-medium-src="./medium/percursos-descarte.jpg.jpg"></div></div></div>
               </div>
             </details>
 
@@ -600,13 +723,13 @@
                 <p>Todo o processo — da conceituação à execução — foi compartilhado sem divisão rígida de áreas por autor, mesclando o gesto de todos a partir de planejamento e discussão prévios.</p>
                 <p><strong>Minhas participações diretas:</strong> Desenhos e representações figurativas com materiais riscantes (especialmente com uso de hachuras); investigação da divisão social e afetiva dos dejetos; e criação das nomeações da cartografia.</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 422.26px; width: 563px; flex: 0 0 563px;" data-row-group="0"><img data-fn="cartografia-terras-descarte-2.jpg" alt="cartografia-terras-descarte-2.jpg" decoding="async" style="width: 422.26px; height: 563px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/cartografia-terras-descarte-2.jpg.jpg" data-full-src="./cartografia-terras-descarte-2.jpg" data-medium-src="./medium/cartografia-terras-descarte-2.jpg.jpg" data-rotation="270"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 685px; width: 513.75px; flex: 0 0 513.75px;" data-row-group="1"><img data-fn="cartografia-terras-descarte.jpg" alt="cartografia-terras-descarte.jpg" decoding="async" style="width: 513.75px; height: 685px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/cartografia-terras-descarte.jpg.jpg" data-full-src="./cartografia-terras-descarte.jpg" data-medium-src="./medium/cartografia-terras-descarte.jpg.jpg"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 154.562px; width: 206.078px; flex: 0 0 206.078px;"><img data-fn="cartografia-terras-descarte-2.jpg" alt="cartografia-terras-descarte-2.jpg" decoding="async" style="width: 154.562px; height: 206.078px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/cartografia-terras-descarte-2.jpg.jpg" data-full-src="./cartografia-terras-descarte-2.jpg" data-medium-src="./medium/cartografia-terras-descarte-2.jpg.jpg" data-rotation="270"></div><div class="mosaic-tile" style="height: 154.562px; width: 115.922px; flex: 0 0 115.922px;"><img data-fn="cartografia-terras-descarte.jpg" alt="cartografia-terras-descarte.jpg" decoding="async" style="width: 115.922px; height: 154.562px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/cartografia-terras-descarte.jpg.jpg" data-full-src="./cartografia-terras-descarte.jpg" data-medium-src="./medium/cartografia-terras-descarte.jpg.jpg"></div></div></div>
                 
                 <details class="sec-level-4" open="">
                   <summary class="sum-level-4"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Processo de criação</span></span></summary>
                   <div class="sec-content">
                     <div class="mosaic-grid">
-                      <div class="mosaic-row"><div class="mosaic-tile" style="height: 237.33px; width: 178px; flex: 0 0 178px;" data-row-group="0"><img data-fn="processo-cartografia-projeção.jpg" alt="processo-cartografia-projeção.jpg" decoding="async" style="width: 178px; height: 237.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia-proje%C3%A7%C3%A3o.jpg.jpg" data-full-src="./processo-cartografia-proje%C3%A7%C3%A3o.jpg" data-medium-src="./medium/processo-cartografia-proje%C3%A7%C3%A3o.jpg.jpg"></div><div class="mosaic-tile" style="height: 237.33px; width: 178px; flex: 0 0 178px;" data-row-group="0"><img data-fn="processo-cartografia.jpg" alt="processo-cartografia.jpg" decoding="async" style="width: 178px; height: 237.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia.jpg.jpg" data-full-src="./processo-cartografia.jpg" data-medium-src="./medium/processo-cartografia.jpg.jpg"></div><div class="mosaic-tile" style="height: 237.33px; width: 178px; flex: 0 0 178px;" data-row-group="0"><img data-fn="processo-cartografia-desenho.jpg" alt="processo-cartografia-desenho.jpg" decoding="async" style="width: 178px; height: 237.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia-desenho.jpg.jpg" data-full-src="./processo-cartografia-desenho.jpg" data-medium-src="./medium/processo-cartografia-desenho.jpg.jpg"></div></div></div>
+                      <div class="mosaic-row"><div class="mosaic-tile" style="height: 125.333px; width: 94px; flex: 0 0 94px;"><img data-fn="processo-cartografia-projeção.jpg" alt="processo-cartografia-projeção.jpg" decoding="async" style="width: 94px; height: 125.333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia-proje%C3%A7%C3%A3o.jpg.jpg" data-full-src="./processo-cartografia-proje%C3%A7%C3%A3o.jpg" data-medium-src="./medium/processo-cartografia-proje%C3%A7%C3%A3o.jpg.jpg"></div><div class="mosaic-tile" style="height: 125.333px; width: 94px; flex: 0 0 94px;"><img data-fn="processo-cartografia.jpg" alt="processo-cartografia.jpg" decoding="async" style="width: 94px; height: 125.333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia.jpg.jpg" data-full-src="./processo-cartografia.jpg" data-medium-src="./medium/processo-cartografia.jpg.jpg"></div><div class="mosaic-tile" style="height: 125.333px; width: 94px; flex: 0 0 94px;"><img data-fn="processo-cartografia-desenho.jpg" alt="processo-cartografia-desenho.jpg" decoding="async" style="width: 94px; height: 125.333px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/processo-cartografia-desenho.jpg.jpg" data-full-src="./processo-cartografia-desenho.jpg" data-medium-src="./medium/processo-cartografia-desenho.jpg.jpg"></div></div></div>
                   </div>
                 </details>
               </div>
@@ -622,7 +745,7 @@
                 </ul>
                 <p>A execução ocorreu de forma totalmente integrada, sem delimitação de zonas individuais, negociando coletivamente a natureza desse "caos" ao longo do fazer.</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 422.26px; width: 563px; flex: 0 0 563px;" data-row-group="0"><img data-fn="carnaval-descarte.jpg" alt="carnaval-descarte.jpg" decoding="async" style="width: 563px; height: 422.26px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/carnaval-descarte.jpg.jpg" data-full-src="./carnaval-descarte.jpg" data-medium-src="./medium/carnaval-descarte.jpg.jpg"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 246.006px; width: 328px; flex: 0 0 328px;"><img data-fn="carnaval-descarte.jpg" alt="carnaval-descarte.jpg" decoding="async" style="width: 328px; height: 246.006px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/carnaval-descarte.jpg.jpg" data-full-src="./carnaval-descarte.jpg" data-medium-src="./medium/carnaval-descarte.jpg.jpg"></div></div></div>
               </div>
             </details>
 
@@ -632,7 +755,7 @@
                 <p>Trabalho coletivo que funcionou como estudo preparatório e experimentação formal para <em>Trajetos</em>. Durante o processo, o grupo testou soluções compositivas e recursos visuais e simbólicos — como a espiral — para conceituar os diferentes pontos de partida e trajetos individuais que se sobrepõem rumo ao destino final.</p>
                 <p><strong>Minhas participações diretas:</strong> Exploração principal das texturas e elementos de contraste, além da organização compositiva e do equilíbrio de pesos visuais.</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 400.26px; width: 563px; flex: 0 0 563px;" data-row-group="0"><img data-fn="image21.jpg" alt="image21.jpg" decoding="async" style="width: 400.26px; height: 563px; transform: translate(-50%, -50%) rotate(90deg);" data-ratio="1.4066" data-base-ratio="0.7109" data-thumb-src="./thumbs/image21.jpg.jpg" data-full-src="./image21.jpg" data-medium-src="./medium/image21.jpg.jpg" data-rotation="90"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 233.186px; width: 328px; flex: 0 0 328px;"><img data-fn="image21.jpg" alt="image21.jpg" decoding="async" style="width: 233.186px; height: 328px; transform: translate(-50%, -50%) rotate(90deg);" data-ratio="1.4066" data-base-ratio="0.7109" data-thumb-src="./thumbs/image21.jpg.jpg" data-full-src="./image21.jpg" data-medium-src="./medium/image21.jpg.jpg" data-rotation="90"></div></div></div>
               </div>
             </details>
 
@@ -651,7 +774,7 @@
                 <p>Nos arredores do centro de Curitiba, as intervenções foram distribuídas como uma trilha ao longo dos fluxos mais intensos de passagem, permitindo que os pedestres conectassem uma ação à outra durante o caminhar.</p>
                 <p><strong>Minhas participações diretas:</strong> Escolha estratégica dos pontos de instalação e dos modos de fixação ou escrita, pensando a cidade como suporte e a composição visual a partir do campo de visão de quem passa. Destacam-se: o uso de papelão descartado no próprio chão como suporte para um comando que direcionava o olhar ao lixo logo abaixo; a intervenção em uma escada, onde o desnível obriga o pedestre a encarar o trabalho ao descer; e a fixação de uma garrafa no poste à altura do olhar, ação que imediatamente despertou a atenção e a parada de transeuntes.</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 371.33px; width: 278.5px; flex: 0 0 278.5px;" data-row-group="0"><img data-fn="intervenção-1.jpg" alt="intervenção-1.jpg" decoding="async" style="width: 278.5px; height: 371.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-1.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-1.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-1.jpg.jpg"></div><div class="mosaic-tile" style="height: 371.33px; width: 278.5px; flex: 0 0 278.5px;" data-row-group="0" data-break-after="1"><img data-fn="intervenção.jpg" alt="intervenção.jpg" decoding="async" style="width: 278.5px; height: 371.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 244.89px; width: 183.67px; flex: 0 0 183.67px;" data-row-group="1"><img data-fn="intervenção-3.jpg" alt="intervenção-3.jpg" decoding="async" style="width: 183.67px; height: 244.89px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-3.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-3.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-3.jpg.jpg"></div><div class="mosaic-tile" style="height: 244.89px; width: 183.67px; flex: 0 0 183.67px;" data-row-group="1"><img data-fn="lambe-lambe.jpg" alt="lambe-lambe.jpg" decoding="async" style="width: 183.67px; height: 244.89px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/lambe-lambe.jpg.jpg" data-full-src="./lambe-lambe.jpg" data-medium-src="./medium/lambe-lambe.jpg.jpg"></div><div class="mosaic-tile" style="height: 244.89px; width: 183.67px; flex: 0 0 183.67px;" data-row-group="1"><img data-fn="intervenção-2.jpg" alt="intervenção-2.jpg" decoding="async" style="width: 183.67px; height: 244.89px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-2.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-2.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-2.jpg.jpg"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 214.667px; width: 161px; flex: 0 0 161px;"><img data-fn="intervenção-1.jpg" alt="intervenção-1.jpg" decoding="async" style="width: 161px; height: 214.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-1.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-1.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-1.jpg.jpg"></div><div class="mosaic-tile" style="height: 214.667px; width: 161px; flex: 0 0 161px;"><img data-fn="intervenção.jpg" alt="intervenção.jpg" decoding="async" style="width: 161px; height: 214.667px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 140.444px; width: 105.333px; flex: 0 0 105.333px;"><img data-fn="intervenção-3.jpg" alt="intervenção-3.jpg" decoding="async" style="width: 105.333px; height: 140.444px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-3.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-3.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-3.jpg.jpg"></div><div class="mosaic-tile" style="height: 140.444px; width: 105.333px; flex: 0 0 105.333px;"><img data-fn="lambe-lambe.jpg" alt="lambe-lambe.jpg" decoding="async" style="width: 105.333px; height: 140.444px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/lambe-lambe.jpg.jpg" data-full-src="./lambe-lambe.jpg" data-medium-src="./medium/lambe-lambe.jpg.jpg"></div><div class="mosaic-tile" style="height: 140.444px; width: 105.333px; flex: 0 0 105.333px;"><img data-fn="intervenção-2.jpg" alt="intervenção-2.jpg" decoding="async" style="width: 105.333px; height: 140.444px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/interven%C3%A7%C3%A3o-2.jpg.jpg" data-full-src="./interven%C3%A7%C3%A3o-2.jpg" data-medium-src="./medium/interven%C3%A7%C3%A3o-2.jpg.jpg"></div></div></div>
               </div>
             </details>
 
@@ -665,7 +788,7 @@
                   <div class="video-caption">Curta-metragem: DescArte — Relatos e Mural Coletivo (Rua XV de Novembro, 1m32s)</div>
                 </div>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 267.36px; width: 200.52px; flex: 0 0 200.52px;" data-row-group="0"><img data-fn="IMG_2080.jpg" alt="IMG_2080.jpg" decoding="async" style="width: 200.52px; height: 267.36px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_2080.jpg.jpg" data-full-src="./IMG_2080.jpg" data-medium-src="./medium/IMG_2080.jpg.jpg"></div><div class="mosaic-tile" style="height: 267.36px; width: 356.48px; flex: 0 0 356.48px;" data-row-group="0"><img data-fn="IMG_2131.jpg" alt="IMG_2131.jpg" decoding="async" style="width: 356.48px; height: 267.36px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_2131.jpg.jpg" data-full-src="./IMG_2131.jpg" data-medium-src="./medium/IMG_2131.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 422.26px; width: 563px; flex: 0 0 563px;" data-row-group="1"><img data-fn="IMG_2132.jpg" alt="IMG_2132.jpg" decoding="async" style="width: 563px; height: 422.26px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_2132.jpg.jpg" data-full-src="./IMG_2132.jpg" data-medium-src="./medium/IMG_2132.jpg.jpg"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 92.4896px; width: 69.3672px; flex: 0 0 69.3672px;"><img data-fn="IMG_2080.jpg" alt="IMG_2080.jpg" decoding="async" style="width: 69.3672px; height: 92.4896px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_2080.jpg.jpg" data-full-src="./IMG_2080.jpg" data-medium-src="./medium/IMG_2080.jpg.jpg"></div><div class="mosaic-tile" style="height: 92.4896px; width: 123.316px; flex: 0 0 123.316px;"><img data-fn="IMG_2131.jpg" alt="IMG_2131.jpg" decoding="async" style="width: 123.316px; height: 92.4896px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_2131.jpg.jpg" data-full-src="./IMG_2131.jpg" data-medium-src="./medium/IMG_2131.jpg.jpg"></div><div class="mosaic-tile" style="height: 92.4896px; width: 123.316px; flex: 0 0 123.316px;"><img data-fn="IMG_2132.jpg" alt="IMG_2132.jpg" decoding="async" style="width: 123.316px; height: 92.4896px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_2132.jpg.jpg" data-full-src="./IMG_2132.jpg" data-medium-src="./medium/IMG_2132.jpg.jpg"></div></div></div>
               </div>
             </details>
           </div>
@@ -680,7 +803,7 @@
               <div class="sec-content">
                 <p>Experimentação utilizando resíduos coletados como matrizes</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 422.26px; width: 563px; flex: 0 0 563px;" data-row-group="0"><img data-fn="gravura-com-lixo.jpg" alt="gravura-com-lixo.jpg" decoding="async" style="width: 422.26px; height: 563px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/gravura-com-lixo.jpg.jpg" data-full-src="./gravura-com-lixo.jpg" data-medium-src="./medium/gravura-com-lixo.jpg.jpg" data-rotation="270"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 246.006px; width: 328px; flex: 0 0 328px;"><img data-fn="gravura-com-lixo.jpg" alt="gravura-com-lixo.jpg" decoding="async" style="width: 246.006px; height: 328px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/gravura-com-lixo.jpg.jpg" data-full-src="./gravura-com-lixo.jpg" data-medium-src="./medium/gravura-com-lixo.jpg.jpg" data-rotation="270"></div></div></div>
               </div>
             </details>
 
@@ -689,7 +812,7 @@
               <div class="sec-content">
                 <p>Digitalização e vetorização das gravuras produzidas com resíduos para aplicação como texturas gráficas nos materiais digitais de apresentação do projeto.</p>
                 <div class="mosaic-grid">
-                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 103.22px; width: 123.48px; flex: 0 0 123.48px;" data-row-group="0"><img data-fn="1txt.jpg" alt="1txt.jpg" decoding="async" style="width: 123.48px; height: 103.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.1963" data-base-ratio="1.1963" data-thumb-src="./thumbs/1txt.jpg.jpg" data-full-src="./1txt.jpg" data-medium-src="./medium/1txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 103.22px; width: 101.61px; flex: 0 0 101.61px;" data-row-group="0"><img data-fn="2txt.jpg" alt="2txt.jpg" decoding="async" style="width: 101.61px; height: 103.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9844" data-base-ratio="0.9844" data-thumb-src="./thumbs/2txt.jpg.jpg" data-full-src="./2txt.jpg" data-medium-src="./medium/2txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 103.22px; width: 117.96px; flex: 0 0 117.96px;" data-row-group="0"><img data-fn="3txt.jpg" alt="3txt.jpg" decoding="async" style="width: 117.96px; height: 103.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.1429" data-base-ratio="1.1429" data-thumb-src="./thumbs/3txt.jpg.jpg" data-full-src="./3txt.jpg" data-medium-src="./medium/3txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 103.22px; width: 100.8px; flex: 0 0 100.8px;" data-row-group="0"><img data-fn="4txt.jpg" alt="4txt.jpg" decoding="async" style="width: 100.8px; height: 103.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9766" data-base-ratio="0.9766" data-thumb-src="./thumbs/4txt.jpg.jpg" data-full-src="./4txt.jpg" data-medium-src="./medium/4txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 103.22px; width: 95.15px; flex: 0 0 95.15px;" data-row-group="0"><img data-fn="5txt.jpg" alt="5txt.jpg" decoding="async" style="width: 95.15px; height: 103.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9219" data-base-ratio="0.9219" data-thumb-src="./thumbs/5txt.jpg.jpg" data-full-src="./5txt.jpg" data-medium-src="./medium/5txt.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 123.25px; width: 105.92px; flex: 0 0 105.92px;" data-row-group="1"><img data-fn="6txt.jpg" alt="6txt.jpg" decoding="async" style="width: 105.92px; height: 123.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.8594" data-base-ratio="0.8594" data-thumb-src="./thumbs/6txt.jpg.jpg" data-full-src="./6txt.jpg" data-medium-src="./medium/6txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 123.25px; width: 121.33px; flex: 0 0 121.33px;" data-row-group="1"><img data-fn="7txt.jpg" alt="7txt.jpg" decoding="async" style="width: 121.33px; height: 123.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9844" data-base-ratio="0.9844" data-thumb-src="./thumbs/7txt.jpg.jpg" data-full-src="./7txt.jpg" data-medium-src="./medium/7txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 123.25px; width: 127.23px; flex: 0 0 127.23px;" data-row-group="1"><img data-fn="8txt.jpg" alt="8txt.jpg" decoding="async" style="width: 127.23px; height: 123.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0323" data-base-ratio="1.0323" data-thumb-src="./thumbs/8txt.jpg.jpg" data-full-src="./8txt.jpg" data-medium-src="./medium/8txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 123.25px; width: 130.38px; flex: 0 0 130.38px;" data-row-group="1"><img data-fn="9txt.jpg" alt="9txt.jpg" decoding="async" style="width: 130.38px; height: 123.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0579" data-base-ratio="1.0579" data-thumb-src="./thumbs/9txt.jpg.jpg" data-full-src="./9txt.jpg" data-medium-src="./medium/9txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 123.25px; width: 25.03px; flex: 0 0 25.03px;" data-row-group="1"><img data-fn="moldura_direita.jpg" alt="moldura_direita.jpg" decoding="async" style="width: 25.03px; height: 123.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.2031" data-base-ratio="0.2031" data-thumb-src="./thumbs/moldura_direita.jpg.jpg" data-full-src="./moldura_direita.jpg" data-medium-src="./medium/moldura_direita.jpg.jpg"></div><div class="mosaic-tile" style="height: 123.25px; width: 23.11px; flex: 0 0 23.11px;" data-row-group="1"><img data-fn="moldura_esquerda.jpg" alt="moldura_esquerda.jpg" decoding="async" style="width: 23.11px; height: 123.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.1875" data-base-ratio="0.1875" data-thumb-src="./thumbs/moldura_esquerda.jpg.jpg" data-full-src="./moldura_esquerda.jpg" data-medium-src="./medium/moldura_esquerda.jpg.jpg"></div></div></div>
+                  <div class="mosaic-row"><div class="mosaic-tile" style="height: 58.2141px; width: 69.6416px; flex: 0 0 69.6416px;"><img data-fn="1txt.jpg" alt="1txt.jpg" decoding="async" style="width: 69.6416px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.1963" data-base-ratio="1.1963" data-thumb-src="./thumbs/1txt.jpg.jpg" data-full-src="./1txt.jpg" data-medium-src="./medium/1txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 57.306px; flex: 0 0 57.306px;"><img data-fn="2txt.jpg" alt="2txt.jpg" decoding="async" style="width: 57.306px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9844" data-base-ratio="0.9844" data-thumb-src="./thumbs/2txt.jpg.jpg" data-full-src="./2txt.jpg" data-medium-src="./medium/2txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 66.5329px; flex: 0 0 66.5329px;"><img data-fn="3txt.jpg" alt="3txt.jpg" decoding="async" style="width: 66.5329px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.1429" data-base-ratio="1.1429" data-thumb-src="./thumbs/3txt.jpg.jpg" data-full-src="./3txt.jpg" data-medium-src="./medium/3txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 56.8519px; flex: 0 0 56.8519px;"><img data-fn="4txt.jpg" alt="4txt.jpg" decoding="async" style="width: 56.8519px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9766" data-base-ratio="0.9766" data-thumb-src="./thumbs/4txt.jpg.jpg" data-full-src="./4txt.jpg" data-medium-src="./medium/4txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 58.2141px; width: 53.6676px; flex: 0 0 53.6676px;"><img data-fn="5txt.jpg" alt="5txt.jpg" decoding="async" style="width: 53.6676px; height: 58.2141px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9219" data-base-ratio="0.9219" data-thumb-src="./thumbs/5txt.jpg.jpg" data-full-src="./5txt.jpg" data-medium-src="./medium/5txt.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 68.9081px; width: 59.2196px; flex: 0 0 59.2196px;"><img data-fn="6txt.jpg" alt="6txt.jpg" decoding="async" style="width: 59.2196px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.8594" data-base-ratio="0.8594" data-thumb-src="./thumbs/6txt.jpg.jpg" data-full-src="./6txt.jpg" data-medium-src="./medium/6txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 67.8331px; flex: 0 0 67.8331px;"><img data-fn="7txt.jpg" alt="7txt.jpg" decoding="async" style="width: 67.8331px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.9844" data-base-ratio="0.9844" data-thumb-src="./thumbs/7txt.jpg.jpg" data-full-src="./7txt.jpg" data-medium-src="./medium/7txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 71.1338px; flex: 0 0 71.1338px;"><img data-fn="8txt.jpg" alt="8txt.jpg" decoding="async" style="width: 71.1338px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0323" data-base-ratio="1.0323" data-thumb-src="./thumbs/8txt.jpg.jpg" data-full-src="./8txt.jpg" data-medium-src="./medium/8txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 72.8979px; flex: 0 0 72.8979px;"><img data-fn="9txt.jpg" alt="9txt.jpg" decoding="async" style="width: 72.8979px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0579" data-base-ratio="1.0579" data-thumb-src="./thumbs/9txt.jpg.jpg" data-full-src="./9txt.jpg" data-medium-src="./medium/9txt.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 13.9952px; flex: 0 0 13.9952px;"><img data-fn="moldura_direita.jpg" alt="moldura_direita.jpg" decoding="async" style="width: 13.9952px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.2031" data-base-ratio="0.2031" data-thumb-src="./thumbs/moldura_direita.jpg.jpg" data-full-src="./moldura_direita.jpg" data-medium-src="./medium/moldura_direita.jpg.jpg"></div><div class="mosaic-tile" style="height: 68.9081px; width: 12.9203px; flex: 0 0 12.9203px;"><img data-fn="moldura_esquerda.jpg" alt="moldura_esquerda.jpg" decoding="async" style="width: 12.9203px; height: 68.9081px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.1875" data-base-ratio="0.1875" data-thumb-src="./thumbs/moldura_esquerda.jpg.jpg" data-full-src="./moldura_esquerda.jpg" data-medium-src="./medium/moldura_esquerda.jpg.jpg"></div></div></div>
               </div>
             </details>
 
@@ -699,113 +822,20 @@
       </div>
     </details>
 
-    <!-- SEÇÃO 2: DESENHO -->
-    <details class="sec-level-1" id="sec-desenho" open="">
-      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Desenho — Perspectiva, Observação e Variações Gráficas</span></span></summary>
-      <div class="sec-content">
-        <p><br></p>
-        
-        <details class="sec-level-2" open="">
-          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ponto de fuga</span></span></summary>
-          <div class="sec-content">
-            <div class="mosaic-grid">
-              <div class="mosaic-row"><div class="mosaic-tile" style="height: 245.69px; width: 138.2px; flex: 0 0 138.2px;" data-row-group="0"><img data-fn="IMG-20250430-WA0120.jpeg" alt="Perspectiva 4" style="width: 138.2px; height: 245.69px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250430-WA0120.jpeg.jpg" data-full-src="./IMG-20250430-WA0120.jpeg" data-medium-src="./medium/IMG-20250430-WA0120.jpeg.jpg"></div><div class="mosaic-tile" style="height: 245.69px; width: 436.8px; flex: 0 0 436.8px;" data-row-group="0"><img data-fn="IMG-20250507-WA0156.jpeg" alt="Perspectiva 6" style="width: 436.8px; height: 245.69px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250507-WA0156.jpeg.jpg" data-full-src="./IMG-20250507-WA0156.jpeg" data-medium-src="./medium/IMG-20250507-WA0156.jpeg.jpg"></div></div></div>
-          </div>
-        </details>
-
-        <details class="sec-level-2" open="">
-          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Observação</span></span></summary>
-          <div class="sec-content">
-            <div class="mosaic-grid">
-              <div class="mosaic-row"><div class="mosaic-tile" style="height: 383.33px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="0"><img data-fn="IMG_20250514_215301.jpg" alt="Desenho Cruz" style="width: 287.5px; height: 383.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250514_215301.jpg.jpg" data-full-src="./IMG_20250514_215301.jpg" data-medium-src="./medium/IMG_20250514_215301.jpg.jpg"></div><div class="mosaic-tile" style="height: 383.33px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="0"><img data-fn="IMG_20250925_123348.jpg" alt="Desenho Cruz Caderno" style="width: 287.5px; height: 383.33px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_123348.jpg.jpg" data-full-src="./IMG_20250925_123348.jpg" data-medium-src="./medium/IMG_20250925_123348.jpg.jpg"></div></div></div>
-          </div>
-        </details>
-
-        <details class="sec-level-2" open="">
-          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Transfiguração</span></span></summary>
-          <div class="sec-content">
-            <div class="mosaic-grid">
-              <div class="mosaic-row"><div class="mosaic-tile" style="height: 200.83px; width: 267.76px; flex: 0 0 267.76px;" data-row-group="0"><img data-fn="IMG_20250918_194947.jpg" alt="Referência Paisagem" style="width: 267.76px; height: 200.83px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG_20250918_194947.jpg.jpg" data-full-src="./IMG_20250918_194947.jpg" data-medium-src="./medium/IMG_20250918_194947.jpg.jpg"></div><div class="mosaic-tile" style="height: 200.83px; width: 150.62px; flex: 0 0 150.62px;" data-row-group="0"><img data-fn="IMG_20250924_221657.jpg" alt="Pareidolia 1" style="width: 150.62px; height: 200.83px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250924_221657.jpg.jpg" data-full-src="./IMG_20250924_221657.jpg" data-medium-src="./medium/IMG_20250924_221657.jpg.jpg"></div><div class="mosaic-tile" style="height: 200.83px; width: 150.62px; flex: 0 0 150.62px;" data-row-group="0"><img data-fn="IMG_20250925_193700.jpg" alt="Pareidolia 2" style="width: 150.62px; height: 200.83px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_193700.jpg.jpg" data-full-src="./IMG_20250925_193700.jpg" data-medium-src="./medium/IMG_20250925_193700.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 435.76px; width: 581px; flex: 0 0 581px;" data-row-group="1"><img data-fn="IMG_20250925_203517.jpg" alt="Pareidolia 3" style="width: 435.76px; height: 581px; transform: translate(-50%, -50%) rotate(270deg);" data-ratio="1.3333" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250925_203517.jpg.jpg" data-full-src="./IMG_20250925_203517.jpg" data-medium-src="./medium/IMG_20250925_203517.jpg.jpg" data-rotation="270"></div></div></div>
-          </div>
-        </details>
-      </div>
-    </details>
-
-    <!-- SEÇÃO 3: PINTURA -->
-    <details class="sec-level-1" id="sec-pintura" open="">
-      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Pintura — Valoração, Cor e Paisagem</span></span></summary>
-      <div class="sec-content">
-        <p>Produções focadas no comportamento da luz, valoração, matiz e saturação. Sólidos geométricos em guache, paisagens e objetos em tinta à óleo.</p>
-        <div class="mosaic-grid">
-          <!-- Guache -->
-          <!-- Óleo -->
-        <div class="mosaic-row"><div class="mosaic-tile" style="height: 394.67px; width: 296px; flex: 0 0 296px;" data-row-group="0"><img data-fn="IMG_20250903_201639.jpg" alt="Óleo Jarra Processo" style="width: 296px; height: 394.67px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250903_201639.jpg.jpg" data-full-src="./IMG_20250903_201639.jpg" data-medium-src="./medium/IMG_20250903_201639.jpg.jpg"></div><div class="mosaic-tile" style="height: 394.67px; width: 296px; flex: 0 0 296px;" data-row-group="0"><img data-fn="IMG_20250903_203807.jpg" alt="Óleo Jarra Final" style="width: 296px; height: 394.67px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20250903_203807.jpg.jpg" data-full-src="./IMG_20250903_203807.jpg" data-medium-src="./medium/IMG_20250903_203807.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 260.44px; width: 195.33px; flex: 0 0 195.33px;" data-row-group="1"><img data-fn="IMG_20251008_203335.jpg" alt="Óleo Urbano 1" style="width: 195.33px; height: 260.44px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251008_203335.jpg.jpg" data-full-src="./IMG_20251008_203335.jpg" data-medium-src="./medium/IMG_20251008_203335.jpg.jpg"></div><div class="mosaic-tile" style="height: 260.44px; width: 195.33px; flex: 0 0 195.33px;" data-row-group="1"><img data-fn="IMG_20251029_202724.jpg" alt="Óleo Urbano 2" style="width: 195.33px; height: 260.44px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251029_202724.jpg.jpg" data-full-src="./IMG_20251029_202724.jpg" data-medium-src="./medium/IMG_20251029_202724.jpg.jpg"></div><div class="mosaic-tile" style="height: 260.44px; width: 195.33px; flex: 0 0 195.33px;" data-row-group="1" data-break-after="1"><img data-fn="IMG_20251105_204152.jpg" alt="Óleo Urbano 3" style="width: 195.33px; height: 260.44px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251105_204152.jpg.jpg" data-full-src="./IMG_20251105_204152.jpg" data-medium-src="./medium/IMG_20251105_204152.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 260.44px; width: 195.33px; flex: 0 0 195.33px;" data-row-group="2"><img data-fn="IMG_20251112_204943.jpg" alt="Óleo Paisagem 1" style="width: 195.33px; height: 260.44px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251112_204943.jpg.jpg" data-full-src="./IMG_20251112_204943.jpg" data-medium-src="./medium/IMG_20251112_204943.jpg.jpg"></div><div class="mosaic-tile" style="height: 260.44px; width: 195.33px; flex: 0 0 195.33px;" data-row-group="2"><img data-fn="IMG_20251211_184753.jpg" alt="Óleo Paisagem 3" style="width: 195.33px; height: 260.44px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251211_184753.jpg.jpg" data-full-src="./IMG_20251211_184753.jpg" data-medium-src="./medium/IMG_20251211_184753.jpg.jpg"></div><div class="mosaic-tile" style="height: 260.44px; width: 195.33px; flex: 0 0 195.33px;" data-row-group="2" data-break-after="1"><img data-fn="IMG_20251118_174050.jpg" alt="Óleo Paisagem 2" style="width: 195.33px; height: 260.44px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251118_174050.jpg.jpg" data-full-src="./IMG_20251118_174050.jpg" data-medium-src="./medium/IMG_20251118_174050.jpg.jpg"></div></div><div class="mosaic-break"></div></div>
-      </div>
-    </details>
-
-    <!-- SEÇÃO 4: TRIDIMENSIONAL -->
-    <details class="sec-level-1" id="sec-tridimensional" open="">
-      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Tridimensional — Modelagem em Argila</span></span></summary>
-      <div class="sec-content">
-        <p>Modelagem em argila, experimentação figurativa.</p>
-        <div class="mosaic-grid">
-          <div class="mosaic-row"><div class="mosaic-tile" style="height: 312.27px; width: 416.35px; flex: 0 0 416.35px;" data-row-group="0"><img data-fn="IMG-20250513-WA0116.jpg" alt="Peixe Argila" style="width: 416.35px; height: 312.27px; transform: translate(-50%, -50%) rotate(180deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG-20250513-WA0116.jpg.jpg" data-full-src="./IMG-20250513-WA0116.jpg" data-medium-src="./medium/IMG-20250513-WA0116.jpg.jpg" data-rotation="180"></div><div class="mosaic-tile" style="height: 312.27px; width: 175.65px; flex: 0 0 175.65px;" data-row-group="0"><img data-fn="IMG-20250603-WA0120.jpeg" alt="Boca Argila" style="width: 175.65px; height: 312.27px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250603-WA0120.jpeg.jpg" data-full-src="./IMG-20250603-WA0120.jpeg" data-medium-src="./medium/IMG-20250603-WA0120.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 526.22px; width: 296px; flex: 0 0 296px;" data-row-group="1"><img data-fn="IMG-20250527-WA0166.jpeg" alt="Rosto Argila 1" style="width: 296px; height: 526.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0166.jpeg.jpg" data-full-src="./IMG-20250527-WA0166.jpeg" data-medium-src="./medium/IMG-20250527-WA0166.jpeg.jpg"></div><div class="mosaic-tile" style="height: 526.22px; width: 296px; flex: 0 0 296px;" data-row-group="1"><img data-fn="IMG-20250527-WA0168.jpeg" alt="Rosto Argila 2" style="width: 296px; height: 526.22px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0168.jpeg.jpg" data-full-src="./IMG-20250527-WA0168.jpeg" data-medium-src="./medium/IMG-20250527-WA0168.jpeg.jpg"></div></div></div>
-        <div class="video-box">
-          <video controls="" playsinline="" preload="metadata" data-fn="VID-20250603-WA0116.mp4" data-loaded="1" src="./VID-20250603-WA0116.mp4"></video>
-          <div class="video-caption">Registro de processo: Modelagem em argila</div>
-        </div>
-      </div>
-    </details>
-
-    <!-- SEÇÃO 5: ILUSTRAÇÃO DIGITAL, COLAGEM E PRODUÇÃO PESSOAL -->
-    <details class="sec-level-1" id="sec-ilustracao-colagem" open="">
-      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ilustração Digital, Colagem e Produção Pessoal</span></span></summary>
-      <div class="sec-content">
-        <p>Experimentação de materiais e expressão pessoal</p>
-        
-        <details class="sec-level-2" open="">
-          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Ilustrações Digitais</span></span></summary>
-          <div class="sec-content">
-            <div class="mosaic-grid">
-              <div class="mosaic-row"><div class="mosaic-tile" style="height: 287.5px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="0"><img data-fn="muri_lo.fm_1709580929_3316527674077629953_7212802599.webp" alt="Face Nuvem 1" style="width: 287.5px; height: 287.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674077629953_7212802599.webp"></div><div class="mosaic-tile" style="height: 287.5px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="0"><img data-fn="muri_lo.fm_1709580929_3316527674144609696_7212802599.webp" alt="Face Nuvem 3" style="width: 287.5px; height: 287.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674144609696_7212802599.webp"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 581px; width: 581px; flex: 0 0 581px;" data-row-group="1"><img data-fn="muri_lo.fm_1709580929_3316527674077656102_7212802599.webp" alt="Face Nuvem 2" style="width: 581px; height: 581px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1709580929_3316527674077656102_7212802599.webp"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 438.1px; width: 328.57px; flex: 0 0 328.57px;" data-row-group="2"><img data-fn="IMG_20260408_022630.jpg" alt="Fantasma Biscuit" style="width: 328.57px; height: 438.1px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260408_022630.jpg.jpg" data-full-src="./IMG_20260408_022630.jpg" data-medium-src="./medium/IMG_20260408_022630.jpg.jpg"></div><div class="mosaic-tile" style="height: 438.1px; width: 246.43px; flex: 0 0 246.43px;" data-row-group="2" data-break-after="1"><img data-fn="IMG-20250617-WA0049.jpeg" alt="Esboço Digital" style="width: 246.43px; height: 438.1px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250617-WA0049.jpeg.jpg" data-full-src="./IMG-20250617-WA0049.jpeg" data-medium-src="./medium/IMG-20250617-WA0049.jpeg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 287.5px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="3"><img data-fn="muri_lo.fm_1714798003_3360291660775092022_7212802599 (1).jpg" alt="Retrato 1" style="width: 287.5px; height: 287.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660775092022_7212802599%20(1).jpg.jpg"></div><div class="mosaic-tile" style="height: 287.5px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="3"><img data-fn="muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg" alt="Retrato 3" style="width: 287.5px; height: 287.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660951290427_7212802599.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 581px; width: 581px; flex: 0 0 581px;" data-row-group="4" data-break-after="1"><img data-fn="muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg" alt="Retrato 2" style="width: 581px; height: 581px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-thumb-src="./thumbs/muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg.jpg" data-full-src="./muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg" data-medium-src="./medium/muri_lo.fm_1714798003_3360291660775291462_7212802599.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 287.5px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="5"><img data-fn="IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_0.webp" alt="Ilustração PB" style="width: 287.5px; height: 287.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_0.webp"></div><div class="mosaic-tile" style="height: 287.5px; width: 287.5px; flex: 0 0 287.5px;" data-row-group="5"><img data-fn="IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_1.webp" alt="Pixel Art" style="width: 287.5px; height: 287.5px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./IMDownloader_muri_lo.fm_post_DcAPkvsF-Vc_1.webp"></div></div></div>
-          </div>
-        </details>
-
-        <details class="sec-level-2" open="">
-          <summary class="sum-level-2"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Colagens, Stencil e Cadernos</span></span></summary>
-          <div class="sec-content">
-            <div class="mosaic-grid">
-              <div class="mosaic-row"><div class="mosaic-tile" style="height: 511.25px; width: 287.58px; flex: 0 0 287.58px;" data-row-group="0"><img alt="1000375584.jpg" style="width: 287.58px; height: 511.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./1000375584.jpg" data-fn="1000375584.jpg" decoding="async"></div><div class="mosaic-tile" style="height: 511.25px; width: 287.42px; flex: 0 0 287.42px;" data-row-group="0"><img alt="1000375581.jpg" style="width: 287.42px; height: 511.25px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5622" data-base-ratio="0.5622" data-full-src="./1000375581.jpg" data-fn="1000375581.jpg" decoding="async"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 245.73px; width: 436.85px; flex: 0 0 436.85px;" data-row-group="1"><img data-fn="IMG-20250412-WA0082.jpg" alt="Sketchbook 5" style="width: 436.85px; height: 245.73px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.7778" data-base-ratio="1.7778" data-thumb-src="./thumbs/IMG-20250412-WA0082.jpg.jpg" data-full-src="./IMG-20250412-WA0082.jpg" data-medium-src="./medium/IMG-20250412-WA0082.jpg.jpg"></div><div class="mosaic-tile" style="height: 245.73px; width: 138.15px; flex: 0 0 138.15px;" data-row-group="1"><img alt="1000375595.jpg" style="width: 138.15px; height: 245.73px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5622" data-base-ratio="0.5622" data-full-src="./1000375595.jpg" data-fn="1000375595.jpg" decoding="async"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 337.19px; width: 189.67px; flex: 0 0 189.67px;" data-row-group="2"><img data-fn="IMG-20250414-WA0115.jpg" alt="Sketchbook 6" style="width: 189.67px; height: 337.19px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250414-WA0115.jpg.jpg" data-full-src="./IMG-20250414-WA0115.jpg" data-medium-src="./medium/IMG-20250414-WA0115.jpg.jpg"></div><div class="mosaic-tile" style="height: 337.19px; width: 189.67px; flex: 0 0 189.67px;" data-row-group="2"><img data-fn="IMG-20250526-WA0132.jpeg" alt="Sketchbook 1" style="width: 189.67px; height: 337.19px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0132.jpeg.jpg" data-full-src="./IMG-20250526-WA0132.jpeg" data-medium-src="./medium/IMG-20250526-WA0132.jpeg.jpg"></div><div class="mosaic-tile" style="height: 337.19px; width: 189.67px; flex: 0 0 189.67px;" data-row-group="2"><img data-fn="IMG-20250526-WA0135.jpeg" alt="Sketchbook 2" style="width: 189.67px; height: 337.19px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250526-WA0135.jpeg.jpg" data-full-src="./IMG-20250526-WA0135.jpeg" data-medium-src="./medium/IMG-20250526-WA0135.jpeg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 174.75px; width: 98.29px; flex: 0 0 98.29px;" data-row-group="3"><img data-fn="IMG-20250527-WA0142.jpeg" alt="Caderno 4" style="width: 98.29px; height: 174.75px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0142.jpeg.jpg" data-full-src="./IMG-20250527-WA0142.jpeg" data-medium-src="./medium/IMG-20250527-WA0142.jpeg.jpg"></div><div class="mosaic-tile" style="height: 174.75px; width: 98.29px; flex: 0 0 98.29px;" data-row-group="3"><img data-fn="IMG-20250527-WA0135.jpeg" alt="Caderno 3" style="width: 98.29px; height: 174.75px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG-20250527-WA0135.jpeg.jpg" data-full-src="./IMG-20250527-WA0135.jpeg" data-medium-src="./medium/IMG-20250527-WA0135.jpeg.jpg"></div><div class="mosaic-tile" style="height: 174.75px; width: 98.29px; flex: 0 0 98.29px;" data-row-group="3"><img data-fn="IMDownloader_muri_lo.fm_highlight_3979244914838246261.webp" alt="Textura Cartazes" style="width: 98.29px; height: 174.75px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./IMDownloader_muri_lo.fm_highlight_3979244914838246261.webp"></div><div class="mosaic-tile" style="height: 174.75px; width: 131.06px; flex: 0 0 131.06px;" data-row-group="3"><img data-fn="IMG_20260905_005715.jpg" alt="Stencil 3" style="width: 131.06px; height: 174.75px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260905_005715.jpg.jpg" data-full-src="./IMG_20260905_005715.jpg" data-medium-src="./medium/IMG_20260905_005715.jpg.jpg"></div><div class="mosaic-tile" style="height: 174.75px; width: 131.06px; flex: 0 0 131.06px;" data-row-group="3" data-break-after="1"><img data-fn="IMG_20260904_232813.jpg" alt="Stencil 2" style="width: 131.06px; height: 174.75px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20260904_232813.jpg.jpg" data-full-src="./IMG_20260904_232813.jpg" data-medium-src="./medium/IMG_20260904_232813.jpg.jpg"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 438.1px; width: 328.57px; flex: 0 0 328.57px;" data-row-group="4"><img data-fn="IMG_20251112_221106.jpg" alt="Colagem 1" style="width: 328.57px; height: 438.1px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG_20251112_221106.jpg.jpg" data-full-src="./IMG_20251112_221106.jpg" data-medium-src="./medium/IMG_20251112_221106.jpg.jpg"></div><div class="mosaic-tile" style="height: 438.1px; width: 246.43px; flex: 0 0 246.43px;" data-row-group="4"><img data-fn="IMG_20251113_135428.jpg" alt="Colagem 2" style="width: 246.43px; height: 438.1px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-thumb-src="./thumbs/IMG_20251113_135428.jpg.jpg" data-full-src="./IMG_20251113_135428.jpg" data-medium-src="./medium/IMG_20251113_135428.jpg.jpg"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 276px; width: 368px; flex: 0 0 368px;" data-row-group="5"><img data-fn="IMG-20250725-WA0005.jpg" alt="Caderno Pessoal 2" style="width: 368px; height: 276px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.3333" data-base-ratio="1.3333" data-thumb-src="./thumbs/IMG-20250725-WA0005.jpg.jpg" data-full-src="./IMG-20250725-WA0005.jpg" data-medium-src="./medium/IMG-20250725-WA0005.jpg.jpg"></div><div class="mosaic-tile" style="height: 276px; width: 207px; flex: 0 0 207px;" data-row-group="5"><img data-fn="IMG-20250725-WA0000.jpg" alt="Caderno Pessoal 1" style="width: 207px; height: 276px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.7500" data-base-ratio="0.7500" data-thumb-src="./thumbs/IMG-20250725-WA0000.jpg.jpg" data-full-src="./IMG-20250725-WA0000.jpg" data-medium-src="./medium/IMG-20250725-WA0000.jpg.jpg"></div></div></div>
-          </div>
-        </details>
-      </div>
-    </details>
-
-    <!-- SEÇÃO 6: FOTOGRAFIA -->
-    <details class="sec-level-1" id="sec-fotografia" open="">
-      <summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Fotografia — Registros Autorais</span></span></summary>
-      <div class="sec-content">
-        <p>Exploração do contraste, silhueta e composição.</p>
-        <div class="mosaic-grid">
-          <div class="mosaic-row"><div class="mosaic-tile" style="height: 228.68px; width: 228.68px; flex: 0 0 228.68px;" data-row-group="0"><img data-fn="muri_lo.fm_1759716576_3737095961530198927_7212802599.webp" alt="Igreja 6" style="width: 228.68px; height: 228.68px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961530198927_7212802599.webp"></div><div class="mosaic-tile" style="height: 228.68px; width: 228.68px; flex: 0 0 228.68px;" data-row-group="0"><img data-fn="muri_lo.fm_1759716576_3737095961521799229_7212802599.webp" alt="Pássaro 2" style="width: 228.68px; height: 228.68px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521799229_7212802599.webp"></div><div class="mosaic-tile" style="height: 228.68px; width: 128.63px; flex: 0 0 128.63px;" data-row-group="0" data-break-after="1"><img data-fn="IMDownloader_muri_lo.fm_highlight_3463067966355417285.webp" alt="Igreja 1" style="width: 128.63px; height: 228.68px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="0.5625" data-base-ratio="0.5625" data-full-src="./IMDownloader_muri_lo.fm_highlight_3463067966355417285.webp"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 296px; width: 296px; flex: 0 0 296px;" data-row-group="1"><img data-fn="muri_lo.fm_1759716576_3737095961521751362_7212802599.webp" alt="Igreja 4" style="width: 296px; height: 296px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961521751362_7212802599.webp"></div><div class="mosaic-tile" style="height: 296px; width: 296px; flex: 0 0 296px;" data-row-group="1" data-break-after="1"><img data-fn="muri_lo.fm_1759716576_3737095961513400081_7212802599.webp" alt="Igreja 3" style="width: 296px; height: 296px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716576_3737095961513400081_7212802599.webp"></div></div><div class="mosaic-break"></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 598px; width: 598px; flex: 0 0 598px;" data-row-group="2"><img data-fn="muri_lo.fm_1759716836_3737098147861432668_7212802599.webp" alt="Natureza 2" style="width: 598px; height: 598px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147861432668_7212802599.webp"></div></div><div class="mosaic-row"><div class="mosaic-tile" style="height: 296px; width: 296px; flex: 0 0 296px;" data-row-group="3"><img data-fn="muri_lo.fm_1759716836_3737098147920206474_7212802599.webp" alt="Urbano" style="width: 296px; height: 296px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147920206474_7212802599.webp"></div><div class="mosaic-tile" style="height: 296px; width: 296px; flex: 0 0 296px;" data-row-group="3"><img data-fn="muri_lo.fm_1759716836_3737098147844653820_7212802599.webp" alt="Natureza 1" style="width: 296px; height: 296px; transform: translate(-50%, -50%) rotate(0deg);" data-ratio="1.0000" data-base-ratio="1.0000" data-full-src="./muri_lo.fm_1759716836_3737098147844653820_7212802599.webp"></div></div></div>
-      </div>
-    </details>
-
-  <details class="sec-level-1" id="sec-audiovisual" open=""><summary class="sum-level-1"><span class="sum-title-wrap"><span class="sum-arrow">▸</span><span class="sum-label">Audiovisual — Documentário e Memória Urbana</span></span></summary><div class="sec-content"><p>Documentário em curta-metragem produzido em 2022 para o <em>FEC (Festival Estudantil de Curtas) — Cadê?</em>, investigando a história, o impacto social e o fechamento da antiga fábrica de brinquedos Mimo, em Itu (SP). O filme articula relatos de ex-trabalhadores e moradores com materiais de arquivo e encenações visuais gravadas nas próprias ruínas da fábrica.</p><p><strong>Minhas participações diretas:</strong> Edição de vídeo, sonorização e participação na direção visual e captação nas ruínas.</p><div class="video-box"><video controls="" playsinline="" preload="metadata" data-fn="Mimo a gente NUNCA esquece.mp4" data-loaded="1" src="./Mimo%20a%20gente%20NUNCA%20esquece.mp4"></video><div class="video-caption">Curta-metragem documental: Mimo a gente NUNCA esquece (FEC 2022 — Cadê?, 4m00s)</div></div></div></details>
   </main>
 
   <footer class="offline-footer" id="offline-footer">
     <div class="offline-status-wrap">
-      <span class="offline-dot working" id="offline-dot"></span>
+      <span class="offline-dot" id="offline-dot"></span>
       <div style="flex:1; min-width:0;">
-        <div id="offline-status-text">Salvando fotos e vídeos offline... 264 / 266 (99%)</div>
-        <div class="offline-progress-track active" id="offline-progress-track">
-          <div class="offline-progress-bar" id="offline-progress-bar" style="width: 99%;"></div>
+        <div id="offline-status-text">Verificando armazenamento offline...</div>
+        <div class="offline-progress-track" id="offline-progress-track">
+          <div class="offline-progress-bar" id="offline-progress-bar"></div>
         </div>
       </div>
     </div>
     <div class="offline-actions">
-      <button type="button" class="btn" id="btn-cache-offline" style="display: inline-flex;" disabled="">Baixando...</button>
+      <button type="button" class="btn" id="btn-cache-offline" style="display:none;">⬇ Salvar tudo offline</button>
     </div>
   </footer>
 
@@ -824,8 +854,8 @@
   <div id="lightbox" class="" role="dialog" aria-modal="true" aria-label="Visualização ampliada">
     <div class="lb-topbar">
       <div class="lb-info">
-        <span id="lb-counter">13 / 29</span>
-        <span id="lb-caption">Intervenção e Lambe-lambe (Arredores da Praça do Largo) — Tridimensional</span>
+        <span id="lb-counter">1 / 1</span>
+        <span id="lb-caption"></span>
       </div>
       <div class="lb-toolbar">
         <button type="button" class="lb-btn" id="lb-zoom-in" aria-label="Aumentar zoom">+</button>
@@ -835,11 +865,11 @@
       </div>
     </div>
     <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Imagem anterior">‹</button>
-    <img id="lightbox-img" src="" alt="lambe-lambe.jpg" data-rotation="0" style="transform: translate(0px, 0px) scale(1) rotate(0deg); max-width: 92vw; max-height: 82vh;" class="" data-target-src="./lambe-lambe.jpg">
+    <img id="lightbox-img" src="" alt="" data-rotation="0" style="transform: translate(0px, 0px) scale(1) rotate(0deg);" class="">
     <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Próxima imagem">›</button>
   </div>
 
-  <div id="toast" role="status" class="">Botão Editar visível.</div>
+  <div id="toast" role="status"></div>
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -870,7 +900,92 @@
         window.__toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3800);
       }
 
-      // Desbloqueio seguro do botão "Editar" (?edit=1 na URL ou segurar o título por 1.8s)
+      /* =========================================================================
+         VÍDEO LOCAL DA MIMO (SALVAMENTO PERMANENTE NO NAVEGADOR VIA INDEXEDDB)
+         ========================================================================= */
+      (function initMimoLocalVideo() {
+        var videoEl = document.getElementById('mimo-video');
+        var btnSelect = document.getElementById('btn-select-mimo');
+        var inputEl = document.getElementById('mimo-file-input');
+        if (!videoEl || !btnSelect || !inputEl) return;
+
+        var DB_NAME = 'PortfolioLocalMediaDB';
+        var STORE_NAME = 'videos';
+        var VIDEO_KEY = 'mimo-video';
+        var currentBlobUrl = null;
+
+        function openDB() {
+          return new Promise(function(resolve, reject) {
+            if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function(e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = function() { resolve(req.result); };
+            req.onerror = function() { reject(req.error); };
+          });
+        }
+
+        function saveVideoBlob(file) {
+          return openDB().then(function(db) {
+            return new Promise(function(resolve, reject) {
+              var tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).put(file, VIDEO_KEY);
+              tx.oncomplete = function() { resolve(); };
+              tx.onerror = function() { reject(tx.error); };
+            });
+          });
+        }
+
+        function loadVideoBlob() {
+          return openDB().then(function(db) {
+            return new Promise(function(resolve, reject) {
+              var tx = db.transaction(STORE_NAME, 'readonly');
+              var req = tx.objectStore(STORE_NAME).get(VIDEO_KEY);
+              req.onsuccess = function() { resolve(req.result || null); };
+              req.onerror = function() { reject(req.error); };
+            });
+          });
+        }
+
+        function attachBlobToPlayer(blob) {
+          if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+          currentBlobUrl = URL.createObjectURL(blob);
+          videoEl.src = currentBlobUrl;
+          videoEl.load();
+          btnSelect.textContent = '✓ Vídeo salvo (trocar)';
+          btnSelect.classList.add('saved');
+        }
+
+        loadVideoBlob().then(function(savedBlob) {
+          if (savedBlob) attachBlobToPlayer(savedBlob);
+        }).catch(function() {});
+
+        btnSelect.addEventListener('click', function() {
+          inputEl.value = '';
+          inputEl.click();
+        });
+
+        inputEl.addEventListener('change', function() {
+          var file = inputEl.files && inputEl.files[0];
+          if (!file) return;
+          attachBlobToPlayer(file);
+          btnSelect.textContent = 'Salvando no tablet...';
+          saveVideoBlob(file).then(function() {
+            btnSelect.textContent = '✓ Vídeo salvo (trocar)';
+            btnSelect.classList.add('saved');
+            showToast('Vídeo da Mimo salvo no navegador! Já funciona offline.');
+          }).catch(function() {
+            btnSelect.textContent = '📂 Selecionar vídeo';
+            btnSelect.classList.remove('saved');
+            showToast('Vídeo carregado agora, mas o navegador não permitiu salvar permanentemente.');
+          });
+        });
+      })();
+
       try {
         var params = new URLSearchParams(window.location.search);
         if (params.get('edit') === '1') {
@@ -1148,7 +1263,6 @@
         det.querySelectorAll('video[data-fn]').forEach(function(v) { loadMediaElement(v, true); });
       }
 
-      /* PRESERVAÇÃO DE GRUPOS MANUAIS DE LINHA PARA RESPONSIVIDADE NO TABLET */
       function initRowGroups(grid) {
         var groupIdx = 0;
         Array.from(grid.children).forEach(function(child) {
@@ -1332,8 +1446,6 @@
         tile.querySelectorAll('.edit-sel-btn, .edit-del-btn, .missing-label').forEach(function(el) { el.remove(); });
         tile.classList.remove('missing', 'selected', 'dragging', 'drag-over');
 
-        var img = tile.querySelector('img');
-
         var selBtn = document.createElement('button');
         selBtn.type = 'button';
         selBtn.className = 'edit-sel-btn';
@@ -1470,7 +1582,6 @@
         });
       });
 
-      /* MOSAICO JUSTIFICADO COM QUEBRA AUTOMÁTICA INTELIGENTE NO MODO RETRATO DO TABLET */
       function getTileRatio(t) {
         var im = t.querySelector('img');
         var r = parseFloat(im && im.dataset.ratio ? im.dataset.ratio : '1.3333');
@@ -1483,7 +1594,6 @@
         var curH = (w - gap * (tiles.length - 1)) / totalRatio;
         if (curH >= minRowH && tiles.length <= 4) return [tiles];
 
-        // Calcula quantas sub-linhas equilibradas são necessárias para manter boa altura
         var targetSubRows = Math.max(2, Math.ceil((totalRatio * minRowH) / Math.max(200, w)));
         targetSubRows = Math.min(targetSubRows, Math.ceil(tiles.length / 2));
         var perRow = Math.ceil(tiles.length / targetSubRows);
@@ -1491,7 +1601,6 @@
         for (var i = 0; i < tiles.length; i += perRow) {
           chunks.push(tiles.slice(i, i + perRow));
         }
-        // Evita sobrar 1 item solto se o grupo anterior tiver >= 3
         if (chunks.length >= 2 && chunks[chunks.length - 1].length === 1 && chunks[chunks.length - 2].length >= 3) {
           chunks[chunks.length - 1].unshift(chunks[chunks.length - 2].pop());
         }
@@ -1505,7 +1614,6 @@
         if (!w || w < 60) return;
         var gap = 6;
 
-        // Reagrupa respeitando os grupos manuais originais (data-row-group)
         var allTiles = Array.from(grid.querySelectorAll('.mosaic-tile'));
         if (!allTiles.length) return;
 
@@ -1520,7 +1628,6 @@
           groupedMap[groupIndexByKey.get(key)].push(t);
         });
 
-        // Limpa rows antigas
         Array.from(grid.children).forEach(function(ch) {
           if (ch.classList.contains('mosaic-row') || ch.classList.contains('mosaic-break')) ch.remove();
         });
@@ -1566,7 +1673,6 @@
           var totalGap = gap * Math.max(0, rItems.length - 1);
           var rowH = (w - totalGap) / rSum;
 
-          // Evita que uma única foto vertical gigante ultrapasse a altura da tela do tablet
           if (rItems.length === 1 && rowH > maxSingleH) {
             rowH = maxSingleH;
           }
@@ -1674,7 +1780,6 @@
         return clone.innerHTML;
       }
 
-      // Modo de Edição
       var hasUnsavedChanges = false;
       var btnSaveHeader = document.getElementById('btn-save-header');
       function markDirty() { hasUnsavedChanges = true; }
@@ -1765,7 +1870,6 @@
         }
       });
 
-      // Inicialização dos mosaicos, grupos e prévias
       document.querySelectorAll('.mosaic-grid').forEach(function(g) {
         initRowGroups(g);
         ensureAddRow(g);
@@ -1816,9 +1920,7 @@
         });
       });
 
-      /* =========================================================================
-         LIGHTBOX AVANÇADO: PINÇA (2 DEDOS), DUPLO TOQUE, SWIPE E SETAS LATERAIS
-         ========================================================================= */
+      /* LIGHTBOX */
       var lb = document.getElementById('lightbox');
       var lbImg = document.getElementById('lightbox-img');
       var lbCounter = document.getElementById('lb-counter');
@@ -1830,9 +1932,8 @@
       var lbIndex = 0;
       var scale = 1, posX = 0, posY = 0;
 
-      // Estado multi-touch (Pointer Events)
       var pointers = new Map();
-      var gestureMode = 'none'; // 'none' | 'pan' | 'swipe' | 'pinch'
+      var gestureMode = 'none';
       var startX = 0, startY = 0, startPosX = 0, startPosY = 0;
       var swipeStartTime = 0, swipeDeltaX = 0;
       var pinchStartDist = 0, pinchStartScale = 1, pinchStartMidX = 0, pinchStartMidY = 0, pinchStartPosX = 0, pinchStartPosY = 0;
@@ -1851,7 +1952,6 @@
 
       function applyView() {
         var rot = parseInt(lbImg.dataset.rotation || '0', 10);
-        // Corrige dimensões máximas para imagens rotacionadas em 90°/270°
         if (rot === 90 || rot === 270) {
           lbImg.style.maxWidth = '82vh';
           lbImg.style.maxHeight = '90vw';
@@ -1886,13 +1986,7 @@
           var sl = nearestDetails.querySelector(':scope > summary .sum-label');
           if (sl) secLabel = sl.textContent.trim();
         }
-        return {
-          fullSrc: fullSrc,
-          previewSrc: previewSrc,
-          rot: rot,
-          alt: img.getAttribute('alt') || '',
-          caption: secLabel
-        };
+        return { fullSrc: fullSrc, previewSrc: previewSrc, rot: rot, alt: img.getAttribute('alt') || '', caption: secLabel };
       }
 
       function preloadNeighbor(idx) {
@@ -2008,11 +2102,7 @@
         var pts = Array.from(pointers.values());
         var dx = pts[1].x - pts[0].x;
         var dy = pts[1].y - pts[0].y;
-        return {
-          dist: Math.hypot(dx, dy) || 1,
-          midX: (pts[0].x + pts[1].x) / 2,
-          midY: (pts[0].y + pts[1].y) / 2
-        };
+        return { dist: Math.hypot(dx, dy) || 1, midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 };
       }
 
       lb.addEventListener('pointerdown', function(e) {
@@ -2090,7 +2180,6 @@
 
         if (gestureMode === 'pinch') {
           if (pointers.size === 1) {
-            // Transição suave de 2 dedos para 1 dedo sem pulo
             var rem = Array.from(pointers.values())[0];
             startX = rem.x; startY = rem.y;
             startPosX = posX; startPosY = posY;
@@ -2121,7 +2210,6 @@
           }
         }
 
-        // Detecção de duplo toque para dar/tirar zoom
         if (pointers.size === 0 && moveDist < 14 && elapsed < 260 && e.target === lbImg) {
           var now = Date.now();
           if (now - lastTapTime < 320 && Math.hypot(endX - lastTapX, endY - lastTapY) < 42) {
@@ -2165,7 +2253,7 @@
       });
 
       /* =========================================================================
-         PWA + SERVICE WORKER: GARANTIA 100% OFFLINE (IMAGENS + VÍDEOS)
+         PWA + SERVICE WORKER: 100% OFFLINE (EXCLUI VÍDEO LOCAL DA MIMO)
          ========================================================================= */
       var offlineDot = document.getElementById('offline-dot');
       var offlineText = document.getElementById('offline-status-text');
@@ -2184,6 +2272,7 @@
           }
         });
         document.querySelectorAll('#portfolio-root video').forEach(function(v) {
+          if (v.dataset.localOnly === '1') return;
           if (v.getAttribute('src') && v.getAttribute('src').indexOf('./') === 0) set.add(v.getAttribute('src'));
           else if (v.getAttribute('data-fn')) {
             set.add('./' + encodeURIComponent(v.getAttribute('data-fn')).replace(/%2F/g, '/'));
@@ -2213,7 +2302,7 @@
       }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+        navigator.serviceWorker.register('./sw.js').then(function() {
           return navigator.serviceWorker.ready;
         }).then(function(reg) {
           var sw = reg.active || navigator.serviceWorker.controller;
@@ -2238,7 +2327,8 @@
             }
           } else if (msg.type === 'CACHE_PROGRESS') {
             var pct = msg.total ? Math.round((msg.done / msg.total) * 100) : 0;
-            setOfflineUI('working', 'Salvando fotos e vídeos offline... ' + msg.done + ' / ' + msg.total + ' (' + pct + '%)', 'Baixando...', pct);
+            var fileHint = msg.current ? ' — ' + msg.current : '';
+            setOfflineUI('working', 'Salvando offline... ' + msg.done + ' / ' + msg.total + ' (' + pct + '%)' + fileHint, 'Baixando...', pct);
             btnCacheOffline.disabled = true;
           } else if (msg.type === 'CACHE_DONE') {
             btnCacheOffline.disabled = false;
@@ -2261,7 +2351,7 @@
               var sw = reg.active || navigator.serviceWorker.controller;
               if (!sw) { location.reload(); return; }
               btnCacheOffline.disabled = true;
-              setOfflineUI('working', 'Iniciando download offline de todas as obras e vídeos...', 'Baixando...', 2);
+              setOfflineUI('working', 'Iniciando download offline de todas as obras...', 'Baixando...', 2);
               sw.postMessage({ type: 'PRECACHE_ALL', urls: collectAllDomMediaUrls() });
             });
           });
@@ -2271,5 +2361,4 @@
       }
     });
   </script>
-
 </body></html>
