@@ -1,5 +1,5 @@
 /* Service Worker — Portfólio Digital 100% Offline (v4 — sem travar no vídeo grande) */
-const CACHE_NAME = 'portfolio-digital-offline-v4';
+const CACHE_NAME = 'portfolio-digital-offline-v5';
 
 const CORE_ASSETS = [
   './',
@@ -394,7 +394,7 @@ async function fetchWithTimeout(url, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(new Request(url, { cache: 'no-cache' }), { signal: controller.signal });
+    return await fetch(new Request(url, { cache: 'default' }), { signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -458,7 +458,7 @@ async function precacheAllAssets(extraUrls) {
     }
   }
 
-  const concurrency = 4;
+  const concurrency = 10;
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
   await notify('CACHE_DONE', '');
 }
@@ -472,6 +472,10 @@ self.addEventListener('message', (event) => {
       }
     });
   } else if (data.type === 'PRECACHE_ALL') {
-    precacheAllAssets(data.urls);
+    if (event.waitUntil) {
+      event.waitUntil(precacheAllAssets(data.urls));
+    } else {
+      precacheAllAssets(data.urls);
+    }
   }
 });
